@@ -1,0 +1,5 @@
+# ThrowingTechniques — Native 3D Ricochet Preview for Knives
+# Автор: Илья Ульянов (khameleonium)
+Items.Base_Knife:
+  previewEffectName: weaponPreview
+  previewEffectTag: ricochet

@@ -1,0 +1,12 @@
+# Логи, временные файлы и базы CET
+*.log
+*.bak
+*.tmp
+*.sqlite3
+*.sqlite3-*
+r6/logs/
+r6/cache/
+red4ext/logs/
+red4ext/plugins/Codeware/Persistent/
+bin/x64/plugins/cyber_engine_tweaks/layout.ini
+bin/x64/plugins/cyber_engine_tweaks/persistent.json

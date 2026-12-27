@@ -1,0 +1,21 @@
+localization:
+  onscreens:
+    pl-pl: SilentSilencers\localization\pl-pl.json
+    en-us: SilentSilencers\localization\en-us.json
+    es-es: SilentSilencers\localization\es-es.json
+    fr-fr: SilentSilencers\localization\fr-fr.json
+    it-it: SilentSilencers\localization\it-it.json
+    de-de: SilentSilencers\localization\de-de.json
+    es-mx: SilentSilencers\localization\es-es.json
+    kr-kr: SilentSilencers\localization\kr-kr.json
+    zh-cn: SilentSilencers\localization\zh-cn.json
+    ru-ru: SilentSilencers\localization\ru-ru.json
+    pt-br: SilentSilencers\localization\pt-br.json
+    jp-jp: SilentSilencers\localization\jp-jp.json
+    zh-tw: SilentSilencers\localization\zh-tw.json
+    ar-ar: SilentSilencers\localization\ar-ar.json
+    cz-cz: SilentSilencers\localization\cz-cz.json
+    hu-hu: SilentSilencers\localization\hu-hu.json
+    tr-tr: SilentSilencers\localization\tr-tr.json
+    th-th: SilentSilencers\localization\th-th.json
+    ua-ua: SilentSilencers\localization\ua-ua.json

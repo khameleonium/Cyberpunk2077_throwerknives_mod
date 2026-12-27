@@ -1,0 +1,41 @@
+UIIcon.SilentSilencerDebuff:
+  $type: UIIcon
+  atlasPartName: suppressed
+  atlasResourcePath: base\gameplay\gui\widgets\healthbar\atlas_buffinfo.inkatlas
+
+SilentSilencerDebuffVisibilityStat:
+  $type: ConstantStatModifier
+  statType: BaseStats.Visibility
+  modifierType: Additive
+  value: 0.5 # value from being behind cover is -0.5
+
+SilentSilencerDebuffDuration:
+  $type: ConstantStatModifier
+  statType: BaseStats.MaxDuration
+  modifierType: Additive
+  value: 5
+
+SilentSilencerDebuffUIData:
+  $type: StatusEffectUIData
+  displayName: LocKey#Silent-Silencers-Debuff-Name
+  iconPath: SilentSilencerDebuff
+
+BaseStatusEffect.SilentSilencerDebuff:
+  $base: BaseStatusEffect.DebuffStatusEffect
+  statusEffectType: BaseStatusEffectTypes.PassiveDebuff
+  duration:
+    statModifiers:
+      - SilentSilencerDebuffDuration
+  packages:
+    - $type: GameplayLogicPackage
+      stats:
+        - SilentSilencerDebuffVisibilityStat
+        # - $type: ConstantStatModifier
+        #   statType: BaseStats.VisualStimRangeMultiplier
+        #   modifierType: Multiplier
+        #   value: 10
+  gameplayTags:
+    - !append
+      SilentSilencersDebuff
+  uiData: SilentSilencerDebuffUIData
+    

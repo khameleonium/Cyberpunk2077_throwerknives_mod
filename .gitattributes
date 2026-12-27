@@ -1,0 +1,11 @@
+* text=auto
+
+# Бинарные файлы игры и фреймворков
+*.dll binary
+*.asi binary
+*.exe binary
+*.archive binary
+*.kark binary
+*.ttf binary
+*.otf binary
+*.dat binary

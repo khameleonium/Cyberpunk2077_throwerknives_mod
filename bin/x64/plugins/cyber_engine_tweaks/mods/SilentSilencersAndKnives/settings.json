@@ -1,0 +1,1 @@
+{"thrownKnifeMinDistance":2,"autoDetectionHitCount":3,"baseDetectionChance":0,"perHitDetectionChance":25,"secondsToDetect":0,"afterStealthHitNoKillDebuff":true,"afterStealthHitKillDebuff":false,"debuffDuration":5,"debuffVisibilityModifier":0.5,"showDebuffIcon":true,"shouldSilencedGunshotsBeStealthy":true,"shouldThrownKnivesBeStealthy":true,"silencedGunshotMinDistance":2}
