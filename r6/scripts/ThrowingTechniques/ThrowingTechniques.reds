@@ -67,8 +67,8 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Топоры: расчёт лезвие/обух как во «Вращательном»")
-    @runtimeProperty("ModSettings.description", "Стили метания работают строго на ножах (топоры сохраняют ванильное вращение, дальность и откат). Но если этот тумблер ВКЛ, для метательных топоров работает расчёт попадания по дистанции (нечётные — лезвие, чётные — рукоять/обух с отскоком и шоком, но длительность шока в 1.5 раза дольше, чем от ножа!).")
+    @runtimeProperty("ModSettings.displayName", "Иммерсивное метание топора")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): в ванильной игре топор летит ровно без вращения. Этот режим добавляет метательным топорам реалистичное вращение в полёте по часовой стрелке (1 оборот за 2 м), расчёт попадания лезвием/рукоятью по дистанции (нечётные м — втыкается лезвием, чётные — отскакивает рукоятью с глухим ударом и шоком в 1.5 раза дольше ножа) и «Глазомер метателя» под прицелом. В ОТЛИЧИЕ от «Вращательного» стиля ножа: дальность, скорость полёта, откат возврата и поведение тревоги/стелса у топора остаются полностью ванильными (без 5-секундной тревоги, анти-уворота и бонусов).")
     public let enableAxeRotationalRule: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -760,7 +760,9 @@ public class ThrowingTechSystem extends ScriptableSystem {
         let bb: ref<IBlackboard> = GameInstance.GetBlackboardSystem(game).GetLocalInstanced(player.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
         let weapon: ref<WeaponObject> = ScriptedPuppet.GetActiveWeapon(player);
         let isTargeting: Bool = IsDefined(bb) && bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.MeleeWeapon) == EnumInt(gamePSMMeleeWeapon.Targeting);
-        if !isTargeting || !this.IsKnifeWeapon(weapon) {
+        let isKnife: Bool = this.IsKnifeWeapon(weapon);
+        let isImmersiveAxe: Bool = !isKnife && this.IsAxeWeapon(weapon) && cfg.enableAxeRotationalRule;
+        if !isTargeting || (!isKnife && !isImmersiveAxe) {
             this.StopRangefinder();
             return;
         }
@@ -791,11 +793,11 @@ public class ThrowingTechSystem extends ScriptableSystem {
                 let frac: Int32 = tenths - (whole * 10);
                 let distStr: String = IntToString(whole) + "." + IntToString(frac) + " м";
                 let color: HDRColor = new HDRColor(0.92, 0.96, 1.0, 0.88);
-                let style: EThrowingStyle = this.GetActiveStyle(player, weapon);
+                let style: EThrowingStyle = isKnife ? this.GetActiveStyle(player, weapon) : EThrowingStyle.Standard;
                 let tier: ECoolMasteryTier = this.GetCoolTier(player);
 
                 if cfg.rangefinderColorHints {
-                    if Equals(style, EThrowingStyle.HalfSpin) {
+                    if !isImmersiveAxe && Equals(style, EThrowingStyle.HalfSpin) {
                         let effMax: Float = this.GetEffectiveHalfSpinMaxDist(player, tier);
                         let hasBoost: Bool = cfg.halfSpinDashBonusDist > 0.05 && this.IsPlayerDashingOrSliding(player);
                         if dist <= effMax {
@@ -807,7 +809,7 @@ public class ThrowingTechSystem extends ScriptableSystem {
                             color = new HDRColor(1.0, 0.25, 0.25, 0.95);
                             distStr = distStr + " [ДАЛЕКО]";
                         }
-                    } else if Equals(style, EThrowingStyle.Rotational) {
+                    } else if isImmersiveAxe || Equals(style, EThrowingStyle.Rotational) {
                         let dFrac: Float = dist - Cast<Float>(FloorF(dist));
                         if dist >= 0.4 && AbsF(dFrac - 0.5) <= 0.1 {
                             color = new HDRColor(1.0, 0.88, 0.25, 0.95);
@@ -2625,7 +2627,7 @@ public func OnEnter(stateContext: ref<StateContext>, scriptInterface: ref<StateG
             if sys.CanUseRicochet(player, weapon) && sys.GetConfig().ricochetShowPreview {
                 sys.EnableNativeRicochetPreview(player, weapon);
             }
-            if sys.IsKnifeWeapon(weapon) {
+            if sys.IsKnifeWeapon(weapon) || (sys.IsAxeWeapon(weapon) && sys.GetConfig().enableAxeRotationalRule) {
                 sys.StartRangefinder(player);
             }
         }
@@ -3059,9 +3061,11 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
     // Инициализируем начальное направление полёта из камеры (нужно для расчёта угла рикошета даже на короткой дистанции!)
     let ownerPlayer = this.m_user as PlayerPuppet;
     if IsDefined(ownerPlayer) {
-        let sysAntiDodge: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
-        if IsDefined(sysAntiDodge) {
-            this.m_ttAntiDodgeSuppress = sysAntiDodge.BeginThrowAntiDodge(this.GetGame(), this.m_ttStyle);
+        if !this.m_ttIsAxeRule {
+            let sysAntiDodge: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+            if IsDefined(sysAntiDodge) {
+                this.m_ttAntiDodgeSuppress = sysAntiDodge.BeginThrowAntiDodge(this.GetGame(), this.m_ttStyle);
+            }
         }
         let cam: ref<FPPCameraComponent> = ownerPlayer.GetFPPCameraComponent();
         if IsDefined(cam) {
@@ -3216,10 +3220,8 @@ protected func ExecuteParabolicLaunch(eventData: ref<gameprojectileShootEvent>) 
         return;
     }
     wrappedMethod(eventData);
-    if NotEquals(this.m_ttStyle, EThrowingStyle.Standard) {
+    if NotEquals(this.m_ttStyle, EThrowingStyle.Standard) || this.m_ttIsAxeRule {
         this.TT_SetupLaunchPhysics(eventData);
-    } else if this.m_ttIsAxeRule {
-        this.m_ttLaunchPos = eventData.startPoint;
     }
 }
 
@@ -3229,16 +3231,17 @@ protected cb func OnShootTarget(eventData: ref<gameprojectileShootTargetEvent>) 
         this.ExecuteParabolicLaunch(eventData);
         return true;
     }
+    let ret: Bool = wrappedMethod(eventData);
     if this.m_ttIsAxeRule {
-        this.m_ttLaunchPos = eventData.startPoint;
+        this.TT_SetupLaunchPhysics(eventData);
     }
-    return wrappedMethod(eventData);
+    return ret;
 }
 
 @wrapMethod(MeleeProjectile)
 protected cb func OnTick(eventData: ref<gameprojectileTickEvent>) -> Bool {
     let ret: Bool = wrappedMethod(eventData);
-    if (Equals(this.m_ttStyle, EThrowingStyle.Standard) && !this.m_ttCanRicochet) || !this.m_isActive || this.m_projectileStopped {
+    if (Equals(this.m_ttStyle, EThrowingStyle.Standard) && !this.m_ttCanRicochet && !this.m_ttIsAxeRule) || !this.m_isActive || this.m_projectileStopped {
         return ret;
     }
 
@@ -3283,7 +3286,7 @@ protected cb func OnTick(eventData: ref<gameprojectileTickEvent>) -> Bool {
                 this.m_projectileComponent.AddParabolic(dropParams);
             }
         }
-    } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) {
+    } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) || this.m_ttIsAxeRule {
         if !this.m_ttButtHit {
             let angleDeg: Float = -(this.m_ttTraveledDist / 2.0) * 360.0;
             TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, angleDeg);
@@ -3345,7 +3348,7 @@ protected cb func OnCollision(eventData: ref<gameprojectileHitEvent>) -> Bool {
     if ArraySize(this.m_ttMeshSnapshots) > 0 {
         if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
             TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
-        } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) && !this.m_ttButtHit && this.m_projectileStopped {
+        } else if (Equals(this.m_ttStyle, EThrowingStyle.Rotational) || this.m_ttIsAxeRule) && !this.m_ttButtHit && this.m_projectileStopped {
             TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
         }
     }
@@ -3429,7 +3432,7 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
         let alreadyWitness: Bool = IsDefined(proj) && proj.m_ttWitnessScheduled;
         if !alreadyWitness {
             let wCfg: ref<ThrowingTechConfig> = sys.GetConfig();
-            if wCfg.enabled && wCfg.enableWitnessKillReaction && (sys.IsKnifeWeapon(weapon) || sys.IsAxeWeapon(weapon)) {
+            if wCfg.enabled && wCfg.enableWitnessKillReaction && sys.IsKnifeWeapon(weapon) {
                 if IsDefined(proj) {
                     proj.m_ttWitnessScheduled = true;
                 }
