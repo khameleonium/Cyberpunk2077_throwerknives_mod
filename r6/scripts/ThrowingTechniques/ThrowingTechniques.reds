@@ -62,11 +62,11 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
     @runtimeProperty("ModSettings.displayName", "Высота надписи (Y)")
-    @runtimeProperty("ModSettings.description", "Больше (например, 40, 80) — надпись поднимается ВЫШЕ. Меньше / в минус — опускается НИЖЕ. Применяется сразу без перезапуска игры!")
+    @runtimeProperty("ModSettings.description", "Больше (в плюс) — надпись поднимается ВЫШЕ. Меньше (в минус) — опускается НИЖЕ. По умолчанию: 0.0 (оптимально над иконкой ножа). Применяется сразу без перезапуска игры!")
     @runtimeProperty("ModSettings.step", "2.0")
     @runtimeProperty("ModSettings.min", "-250.0")
     @runtimeProperty("ModSettings.max", "300.0")
-    public let hudOffsetY: Float = 12.0;
+    public let hudOffsetY: Float = 0.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
@@ -151,6 +151,18 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "5.0")
     public let halfSpinAlertDelay: Float = 2.0;
 
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.displayName", "Расход выносливости (как у «Рывка»)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): бросок «Полуоборотом» тратит ровно столько же выносливости, сколько тратится у вашего персонажа на способность «Рывок» (динамически берётся из игры с учётом всех ваших перков Реакции и имплантов!). ВЫКЛ: бросок не тратит дополнительную выносливость.")
+    public let halfSpinEnableStaminaCost: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.displayName", "Возврат выносливости при подборе ножа")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): если вы подобрали брошенный «Полуоборотом» нож вручную (например, сделав Рывок к телу врага), вам мгновенно восполняется ровно та выносливость, которая была потрачена на этот бросок! Пример: бросок (-20%) + Рывок (-20%) = -40%, подобрали нож → +20% выносливости обратно.")
+    public let halfSpinRefundStaminaOnPickup: Bool = true;
+
     // --- 2. Вращательное метание ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -233,11 +245,26 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "3. Безоборотка+")
     @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x3.0, Феномен x1.7, Легенда x1.5.")
+    @runtimeProperty("ModSettings.description", "Во сколько раз дольше тикает обычный таймер возврата (Жонглёр и подбор с тела всегда мгновенны). Рекомендуется (Профи): x4.0. С авто-балансом: Новичок x5.5, Феномен x3.5, Легенда x3.0.")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
-    @runtimeProperty("ModSettings.max", "5.0")
-    public let noSpinCooldownMult: Float = 2.0;
+    @runtimeProperty("ModSettings.max", "10.0")
+    public let noSpinCooldownMult: Float = 4.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.displayName", "Требовать и снимать выносливость при броске")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): усиленный дальний бросок «Безобороткой+» требует достаточного запаса выносливости и снимает заданный ниже процент (50%) при броске. Если текущая выносливость ниже порога — метнуть нож «Безобороткой+» невозможно, пока выносливость не восстановится. ВЫКЛ: бросок без ограничений по выносливости.")
+    public let noSpinEnableStaminaCost: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.displayName", "Расход и мин. порог выносливости (%)")
+    @runtimeProperty("ModSettings.description", "Сколько % от макс. выносливости снимается за бросок «Безобороткой+» и какой минимум выносливости нужен, чтобы бросок вообще состоялся. Рекомендуется: 50%.")
+    @runtimeProperty("ModSettings.step", "5")
+    @runtimeProperty("ModSettings.min", "0")
+    @runtimeProperty("ModSettings.max", "100")
+    public let noSpinStaminaCostPct: Int32 = 50;
 
     // --- 4. Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
 
@@ -878,13 +905,29 @@ public class ThrowingTechSystem extends ScriptableSystem {
         let v: Float = cfg.noSpinCooldownMult;
         if cfg.scaleWithCool {
             switch tier {
-                case ECoolMasteryTier.Novice: v += 1.0; break;
-                case ECoolMasteryTier.Phenom: v -= 0.3; break;
-                case ECoolMasteryTier.Legend: v -= 0.5; break;
+                case ECoolMasteryTier.Novice: v += 1.5; break;
+                case ECoolMasteryTier.Phenom: v -= 0.5; break;
+                case ECoolMasteryTier.Legend: v -= 1.0; break;
                 default: break;
             }
         }
-        return ClampF(v, 1.0, 10.0);
+        return ClampF(v, 1.0, 12.0);
+    }
+
+    // Точная стоимость «Рывка» (Dash) у конкретного игрока (1-в-1 с формулой движка locomotionTransitions.script)
+    public func GetPlayerDashStaminaCost(player: ref<PlayerPuppet>) -> Float {
+        if !IsDefined(player) {
+            return 0.0;
+        }
+        if RPGManager.HasStatFlag(player, gamedataStatType.IsDodgeStaminaFree) {
+            return 0.0;
+        }
+        let cost: Float = PlayerStaminaHelpers.GetDodgeStaminaCost();
+        let red: Float = GameInstance.GetStatsSystem(player.GetGame()).GetStatValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatType.DodgeStaminaCostReduction);
+        if red > 0.0 {
+            cost *= MaxF(0.0, 1.0 - red);
+        }
+        return MaxF(0.0, cost);
     }
 
     public func IsStyleEnabled(style: EThrowingStyle) -> Bool {
@@ -1881,7 +1924,7 @@ public func TT_RefreshStyleLabel() -> Void {
     let style: EThrowingStyle = sys.GetActiveStyle(player, activeWeapon);
     let tier: ECoolMasteryTier = sys.GetCoolTier(player);
     this.m_ttRosterLabel.SetFontSize(cfg.hudFontSize);
-    this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, -cfg.hudOffsetY, cfg.hudOffsetX, 0.0));
+    this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, 60.0 - cfg.hudOffsetY, cfg.hudOffsetX, 0.0));
     this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier));
     this.m_ttRosterLabel.SetTintColor(sys.GetStyleColor(style));
     this.m_ttRosterLabel.SetVisible(true);
@@ -1940,6 +1983,32 @@ protected cb func OnWeaponDataChanged(value: Variant) -> Bool {
 private func Unfold() -> Void {
     wrappedMethod();
     this.TT_RefreshStyleLabel();
+}
+
+// Блокировка броска «Безобороткой+», если текущая выносливость ниже заданного порога (по умолчанию 50%)
+@wrapMethod(MeleeThrowAttackDecisions)
+protected const func EnterCondition(const stateContext: ref<StateContext>, const scriptInterface: ref<StateGameScriptInterface>) -> Bool {
+    if !wrappedMethod(stateContext, scriptInterface) {
+        return false;
+    }
+    let player = scriptInterface.executionOwner as PlayerPuppet;
+    let weapon: ref<WeaponObject> = MeleeTransition.GetWeaponObject(scriptInterface);
+    if IsDefined(player) && IsDefined(weapon) && !RPGManager.HasStatFlag(player, gamedataStatType.CanIgnoreStamina) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(scriptInterface.GetGame());
+        if IsDefined(sys) && sys.IsKnifeWeapon(weapon) {
+            let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
+            if cfg.enabled && cfg.enableExtendedNoSpin && cfg.noSpinEnableStaminaCost && cfg.noSpinStaminaCostPct > 0 {
+                let style: EThrowingStyle = sys.GetActiveStyle(player, weapon);
+                if Equals(style, EThrowingStyle.ExtendedNoSpin) {
+                    let curStaminaPct: Float = GameInstance.GetStatPoolsSystem(scriptInterface.GetGame()).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Stamina, true);
+                    if curStaminaPct < Cast<Float>(cfg.noSpinStaminaCostPct) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
 }
 
 @wrapMethod(MeleeEquippingEvents)
@@ -2118,6 +2187,9 @@ public let m_ttWitnessScheduled: Bool;
 
 @addField(MeleeProjectile)
 public let m_ttLongRangeScheduled: Bool;
+
+@addField(MeleeProjectile)
+public let m_ttSpentStamina: Float;
 
 @addMethod(MeleeProjectile)
 public func TT_GetWeapon() -> wref<GameObject> {
@@ -2349,6 +2421,7 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
     this.m_ttAlertScheduled = false;
     this.m_ttWitnessScheduled = false;
     this.m_ttLongRangeScheduled = false;
+    this.m_ttSpentStamina = 0.0;
     this.m_ttLaunchToken += 1;
     if this.m_ttDespawnScheduled {
         GameInstance.GetDelaySystem(this.GetGame()).CancelCallback(this.m_ttDespawnDelayID);
@@ -2374,10 +2447,22 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
 
                 if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
                     this.TT_ApplyCooldownMultiplier(sys.GetHalfSpinCooldownMult(this.m_ttTier));
+                    let cfgStam: ref<ThrowingTechConfig> = sys.GetConfig();
+                    if cfgStam.halfSpinEnableStaminaCost {
+                        let dashCost: Float = sys.GetPlayerDashStaminaCost(player);
+                        if dashCost > 0.01 {
+                            this.m_ttSpentStamina = dashCost;
+                            PlayerStaminaHelpers.ModifyStamina(player, -dashCost, false);
+                        }
+                    }
                 } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) {
                     this.TT_ApplyCooldownMultiplier(sys.GetRotationalCooldownMult(this.m_ttTier));
                 } else if Equals(this.m_ttStyle, EThrowingStyle.ExtendedNoSpin) {
                     this.TT_ApplyCooldownMultiplier(sys.GetNoSpinCooldownMult(this.m_ttTier));
+                    let cfgNoSpin: ref<ThrowingTechConfig> = sys.GetConfig();
+                    if cfgNoSpin.noSpinEnableStaminaCost && cfgNoSpin.noSpinStaminaCostPct > 0 {
+                        PlayerStaminaHelpers.ModifyStamina(player, -Cast<Float>(cfgNoSpin.noSpinStaminaCostPct), true);
+                    }
                 }
             } else if sys.IsAxeWeapon(weapon) {
                 let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
@@ -2557,6 +2642,20 @@ protected cb func OnCollision(eventData: ref<gameprojectileHitEvent>) -> Bool {
 
 @wrapMethod(MeleeProjectile)
 protected cb func OnInteractionActivationEvent(evt: ref<InteractionActivationEvent>) -> Bool {
+    // Возврат потраченной на бросок «Полуоборотом» выносливости при ручном подборе ножа!
+    if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) && this.m_ttSpentStamina > 0.01 {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+        if IsDefined(sys) && sys.GetConfig().halfSpinRefundStaminaOnPickup {
+            let activatorPlayer = evt.activator as PlayerPuppet;
+            if !IsDefined(activatorPlayer) {
+                activatorPlayer = this.m_user as PlayerPuppet;
+            }
+            if IsDefined(activatorPlayer) {
+                PlayerStaminaHelpers.ModifyStamina(activatorPlayer, this.m_ttSpentStamina, false);
+            }
+        }
+        this.m_ttSpentStamina = 0.0;
+    }
     this.TT_ResetCooldownModifier();
     return wrappedMethod(evt);
 }
