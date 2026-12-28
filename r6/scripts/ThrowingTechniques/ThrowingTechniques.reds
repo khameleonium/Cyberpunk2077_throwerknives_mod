@@ -222,7 +222,7 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
     @runtimeProperty("ModSettings.category.order", "3")
     @runtimeProperty("ModSettings.displayName", "Снижать уворот боссов и врагов от ножей")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): боссам, киберпсихам и быстрым врагам с Керензиковым/Сандевистаном становится сложнее увернуться от выбранных ниже стилей метания (по умолчанию — только «Полуоборот»). ВЫКЛ: враги и боссы уворачиваются как в оригинальной игре.")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): боссам, киберпсихам и быстрым врагам с Керензиковым/Сандевистаном становится сложнее увернуться от выбранных ниже стилей метания (по умолчанию — «Полуоборот» и «Безоборотка+»). ВЫКЛ: враги и боссы уворачиваются как в оригинальной игре.")
     public let enableAntiDodge: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -246,8 +246,8 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
     @runtimeProperty("ModSettings.category.order", "3")
     @runtimeProperty("ModSettings.displayName", "Анти-уворот: Безоборотка+")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от стиля «Безоборотка+».")
-    public let antiDodgeNoSpinPlus: Bool = false;
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): снижает шанс уворота врагов и боссов от стиля «Безоборотка+».")
+    public let antiDodgeNoSpinPlus: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
