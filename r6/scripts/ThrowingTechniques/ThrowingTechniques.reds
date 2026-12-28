@@ -41,32 +41,188 @@ public enum ECoolMasteryTier {
 
 public class ThrowingTechConfig {
 
+    // --- Основные настройки ---
+
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
     @runtimeProperty("ModSettings.displayName", "Включить мод «Стили метания»")
     @runtimeProperty("ModSettings.description", "Добавляет стили метания ножей: Безоборотка, Полуоборот, Вращательное и Безоборотка+. Для каждой из 3 ячеек оружия можно настроить СВОЙ стиль прямо в колесе оружия (кнопки переключения гранат ◀/▶) или в бою быстрым двойным нажатием прицела (L2 / ПКМ). Ванильные перки (Жонглёр, возврат за крит/хэдшот, подбор с тела) не нарушаются. Автор: Илья Ульянов (khameleonium).")
     public let enabled: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
     @runtimeProperty("ModSettings.displayName", "Авто-баланс от ранга Хладнокровия")
     @runtimeProperty("ModSettings.description", "ВКЛ (рекомендуется): ползунки ниже задают эталон для ранга «Профи» (Хладнокровие 9–14), а на «Новичке» (<9) штрафы усиливаются, на «Феномене» (15–19) и «Легенде» (20) — стили становятся ещё эффективнее. ВЫКЛ: используются ровно выставленные вами значения без привязки к Хладнокровию.")
     public let scaleWithCool: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
     @runtimeProperty("ModSettings.displayName", "Переключение стиля двойным нажатием прицела")
     @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): стиль можно переключать и в колесе выбора оружия (Alt / LB / L1), и в бою быстрым двойным нажатием прицела (ПКМ / L2). ВЫКЛ: переключение работает ТОЛЬКО через колесо выбора оружия — исключает случайные переключения при прицеливании в бою. В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!")
     public let enableDoubleTapAimSwitch: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
+    @runtimeProperty("ModSettings.displayName", "Топоры: расчёт лезвие/обух как во «Вращательном»")
+    @runtimeProperty("ModSettings.description", "Стили метания работают строго на ножах (топоры сохраняют ванильное вращение, дальность и откат). Но если этот тумблер ВКЛ, для метательных топоров работает расчёт попадания по дистанции (нечётные — лезвие, чётные — рукоять/обух с отскоком и шоком, но длительность шока в 1.5 раза дольше, чем от ножа!).")
+    public let enableAxeRotationalRule: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
+    @runtimeProperty("ModSettings.displayName", "Оставлять нож воткнутым после автовозврата")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): когда нож возвращается в руку (мгновенно от перка «Жонглёр» или по окончании таймера), его 3D-модель остаётся воткнутой во враге/поверхности ещё несколько секунд — работает ВСЕГДА (и с Kill-Cam, и без него). Сам откат в руке НЕ замедляется!")
+    public let delayKnifeDespawn: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
+    @runtimeProperty("ModSettings.displayName", "Время показа воткнутого ножа (сек)")
+    @runtimeProperty("ModSettings.description", "Сколько реальных секунд модель ножа остаётся видимой после возврата в руку (не зависит от замедления времени, чтобы нож был виден весь крупный план Kill-Cam). Рекомендуется: 3.5 с.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.5")
+    @runtimeProperty("ModSettings.max", "15.0")
+    public let knifeDespawnDelaySec: Float = 3.5;
+
+    // --- Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.category.order", "2")
+    @runtimeProperty("ModSettings.displayName", "Включить рикошет ножа (Хладнокровие 20)")
+    @runtimeProperty("ModSettings.description", "Открывается строго на ранге «Легенда» (20 Хладнокровия). Работает для всех стилей метания ножей (включая Полуоборот). При броске в твёрдую поверхность под пологим углом нож реально рикошетит (1 отскок); при ударе прямо в лоб — втыкается в стену.")
+    public let enableRicochet: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.category.order", "2")
+    @runtimeProperty("ModSettings.displayName", "Шлейф предпросмотра рикошета")
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (рекомендуется для реализма): рикошет без искусственной линии. ВКЛ: включает встроенный 3D-шлейф предпросмотра рикошета движка.")
+    public let ricochetShowPreview: Bool = false;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.category.order", "2")
+    @runtimeProperty("ModSettings.displayName", "Подмагничивание рикошета к врагу")
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): чистая честная физика — угол падения равен углу отражения. ВКЛ: после отскока нож мягко доводится на ближайшего врага в узком конусе (~18°), как у Power-оружия.")
+    public let ricochetMagnetism: Bool = false;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.category.order", "2")
+    @runtimeProperty("ModSettings.displayName", "Макс. угол рикошета к поверхности (°)")
+    @runtimeProperty("ModSettings.description", "Если угол удара к плоскости стены меньше или равен этому значению — нож рикошетит; если больше (удар в лоб) — втыкается. Рекомендуется: 60°.")
+    @runtimeProperty("ModSettings.step", "5")
+    @runtimeProperty("ModSettings.min", "25")
+    @runtimeProperty("ModSettings.max", "85")
+    public let ricochetMaxAngle: Int32 = 60;
+
+    // --- Реакции врагов (баланс) ---
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Тревога при выживании («Вращательное» / «Безоборотка+»)")
+    @runtimeProperty("ModSettings.description", "Спецправило для дальнобойных стилей («Вращательное» и «Безоборотка+») в обход модов зрения и Silent Silencers (на обычной Безоборотке и огнестреле НЕ действует!). Если враг выжил после попадания, он 100% замечает откуда прилетело и включает поиск (пока ищет ТОЛЬКО ОН один). У вас есть 5 с (настраивается), чтобы добить его или сменить позицию — если за это время враг не убит, включается ОБЩАЯ ТРЕВОГА (бой для всех вокруг).")
+    public let enableLongRangeAlert: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Мин. дистанция срабатывания правила (м)")
+    @runtimeProperty("ModSettings.description", "Начиная с этой дистанции выживший враг от «Вращательного» или «Безоборотки+» 100% замечает направление броска и запускает таймер общей тревоги (0 — на любой дистанции). Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "35.0")
+    public let longRangeAlertDist: Float = 12.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Время до общей тревоги (сек)")
+    @runtimeProperty("ModSettings.description", "Сколько секунд раненный враг ищет вас в одиночку (давая шанс добить его или сменить позицию). Если по истечении таймера враг всё ещё жив — включается общая тревога и полный бой! 0 — никогда не поднимать общую тревогу, ищет только сам раненый. Рекомендуется: 5.0 с.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "15.0")
+    public let longRangeGraceSec: Float = 5.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Радиус общей тревоги (м)")
+    @runtimeProperty("ModSettings.description", "В каком радиусе вокруг выжившего врага все его товарищи (плюс система безопасности базы) поднимаются в бой по истечении 5 секунд (0 — в бой переходит только сам раненый). Рекомендуется: 20 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "40.0")
+    public let longRangeSquadRadius: Float = 20.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Смещение для ухода из точки броска (м)")
+    @runtimeProperty("ModSettings.description", "Если за 5 секунд вы не убили врага, но успели отойти в тени на это расстояние, общая тревога всё равно поднимется, но враги будут штурмовать старую точку броска, а не вашу новую позицию. Рекомендуется: 5 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "1.0")
+    @runtimeProperty("ModSettings.max", "15.0")
+    public let longRangeRelocateDist: Float = 5.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Реакция свидетелей на убийство товарища")
+    @runtimeProperty("ModSettings.description", "Работает для всех стилей метания в тандеме с Silent Silencers (без перенастройки). Если враг убит ножом на глазах у рядом стоящих соратников (поле зрения ±80° без стен), они переходят в тревогу и включают режим поиска! Позиция Ви при этом НЕ раскрывается автоматически. Можно выключить в любой момент прямо во время задания.")
+    public let enableWitnessKillReaction: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Дальность видимости убийства свидетелями (м)")
+    @runtimeProperty("ModSettings.description", "На каком максимальном расстоянии соратники, смотрящие в сторону жертвы (без стен между ними), замечают её смерть от ножа и переходят в режим поиска. Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "3.0")
+    @runtimeProperty("ModSettings.max", "25.0")
+    public let witnessKillRadius: Float = 12.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Слышимость падения тела за спиной (м)")
+    @runtimeProperty("ModSettings.description", "На каком расстоянии соратник, стоящий спиной/боком (но без стены между вами), услышит глухой удар и падение убитого товарища. 0.0 — реагируют строго только если увидели глазами. Рекомендуется: 2.5 м.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "6.0")
+    public let witnessCloseHearRadius: Float = 2.5;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Свидетели подходят осмотреть тело")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): свидетель прерывает разговор/патруль и подбегает к телу товарища (а раненный с дальней дистанции делает шаг в сторону броска). ВЫКЛ: враги переходят в тревогу и осматриваются без принудительной команды движения — полезно на заданиях со строгими скриптовыми точками NPC.")
+    public let witnessMoveToBody: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Реакции для уличных банд и патрулей (жёлт./голуб.)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): реакции дальних бросков и свидетелей работают на ВСЕХ потенциальных врагах — включая уличные банды, патрули Баргеста в Пёсьем городе, NCPD и охрану с жёлтым/голубым маркером. ВЫКЛ: только на уже враждебных/агрессивных врагах (полезно, если на задании не хочется будить нейтральных NPC).")
+    public let reactNeutralGangsAndPatrols: Bool = true;
+
+    // --- Индикатор на экране ---
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
     @runtimeProperty("ModSettings.displayName", "Показывать стиль над иконкой ножа")
     @runtimeProperty("ModSettings.description", "Отображает в правом нижнем углу над иконкой ножа стиль текущей ячейки и ваш ранг Хладнокровия.")
     public let showHudLabel: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
     @runtimeProperty("ModSettings.displayName", "Высота надписи (Y)")
     @runtimeProperty("ModSettings.description", "Больше (в плюс) — надпись поднимается ВЫШЕ. Меньше (в минус) — опускается НИЖЕ. По умолчанию: 0.0 (оптимально над иконкой ножа). Применяется сразу без перезапуска игры!")
     @runtimeProperty("ModSettings.step", "2.0")
@@ -76,6 +232,7 @@ public class ThrowingTechConfig {
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
     @runtimeProperty("ModSettings.displayName", "Позиция по горизонтали (X)")
     @runtimeProperty("ModSettings.description", "Больше (например, 80) — надпись сдвигается ЛЕВЕЕ от правого края. Меньше / в минус — ПРАВЕЕ. Применяется сразу без перезапуска игры!")
     @runtimeProperty("ModSettings.step", "2.0")
@@ -85,6 +242,7 @@ public class ThrowingTechConfig {
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
     @runtimeProperty("ModSettings.displayName", "Размер шрифта надписи")
     @runtimeProperty("ModSettings.description", "Размер текста индикатора стиля над иконкой ножа (по умолчанию: 26). Применяется сразу без перезапуска игры!")
     @runtimeProperty("ModSettings.step", "1")
@@ -92,37 +250,18 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "44")
     public let hudFontSize: Int32 = 26;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
-    @runtimeProperty("ModSettings.displayName", "Топоры: расчёт лезвие/обух как во «Вращательном»")
-    @runtimeProperty("ModSettings.description", "Стили метания работают строго на ножах (топоры сохраняют ванильное вращение, дальность и откат). Но если этот тумблер ВКЛ, для метательных топоров работает расчёт попадания по дистанции (нечётные — лезвие, чётные — рукоять/обух с отскоком и шоком, но длительность шока в 1.5 раза дольше, чем от ножа!).")
-    public let enableAxeRotationalRule: Bool = true;
+    // --- Полуоборот ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
-    @runtimeProperty("ModSettings.displayName", "Оставлять нож воткнутым после автовозврата")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): когда нож возвращается в руку (мгновенно от перка «Жонглёр» или по окончании таймера), его 3D-модель остаётся воткнутой во враге/поверхности ещё несколько секунд — работает ВСЕГДА (и с Kill-Cam, и без него). Сам откат в руке НЕ замедляется!")
-    public let delayKnifeDespawn: Bool = true;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
-    @runtimeProperty("ModSettings.displayName", "Время показа воткнутого ножа (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько реальных секунд модель ножа остаётся видимой после возврата в руку (не зависит от замедления времени, чтобы нож был виден весь крупный план Kill-Cam). Рекомендуется: 3.5 с.")
-    @runtimeProperty("ModSettings.step", "0.5")
-    @runtimeProperty("ModSettings.min", "0.5")
-    @runtimeProperty("ModSettings.max", "15.0")
-    public let knifeDespawnDelaySec: Float = 3.5;
-
-    // --- 1. Полуоборот ---
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Включить стиль «Полуоборот»")
-    @runtimeProperty("ModSettings.description", "Ближний ударный стиль: нож выходит рукоятью вперёд и делает пол-оборота по часовой за ~0.7 м. До лимита дистанции ваншотит врагов до 3 полосок (на Новичке у сильных снимает ~1.5 полосы / 50% HP), а боссам наносит повышенный урон. Бросок дальше лимита падает через 1 м и поднимает тревогу у ближайшего врага.")
+    @runtimeProperty("ModSettings.description", "Ближний ударный стиль: нож выходит рукоятью вперёд и делает пол-оборота по часовой за ~0.55 м. До лимита дистанции ваншотит врагов до 3 полосок (на Новичке у сильных снимает ~1.5 полосы / 50% HP), а боссам наносит повышенный урон. Бросок дальше лимита падает через 1 м и поднимает тревогу у ближайшего врага.")
     public let enableHalfSpin: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Дистанция полуоборота (м)")
     @runtimeProperty("ModSettings.description", "Рассчитана под дистанцию способности «Рывок» (метнул → рывок → забрал нож → снова метнул!). Рекомендуется (Профи): 8.0 м. С авто-балансом: Новичок -1.5 м (6.5), Феномен +1.0 м (9.0), Легенда +2.0 м (10.0).")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -131,7 +270,8 @@ public class ThrowingTechConfig {
     public let halfSpinMaxDist: Float = 8.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Урон по боссам (множитель)")
     @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x3.0. С авто-балансом: Новичок -1.0 (x2.0), Феномен +0.5 (x3.5), Легенда +1.0 (x4.0).")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -140,7 +280,8 @@ public class ThrowingTechConfig {
     public let halfSpinBossMult: Float = 3.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
     @runtimeProperty("ModSettings.description", "Увеличенный таймер обычного возврата мотивирует делать Рывок к телу и забирать нож вручную (Жонглёр и подбор с тела всегда мгновенны!). Рекомендуется (Профи): x4.5. С авто-балансом: Новичок x5.5, Феномен x4.0, Легенда x3.5.")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -149,7 +290,8 @@ public class ThrowingTechConfig {
     public let halfSpinCooldownMult: Float = 4.5;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Задержка тревоги при падении (сек)")
     @runtimeProperty("ModSettings.description", "Сколько секунд даётся игроку, чтобы спрятаться после падения сорвавшегося ножа рядом с врагом. Рекомендуется: 2.0 с.")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -158,27 +300,31 @@ public class ThrowingTechConfig {
     public let halfSpinAlertDelay: Float = 2.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Расход выносливости (как у «Рывка»)")
     @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): бросок «Полуоборотом» тратит ровно столько же выносливости, сколько тратится у вашего персонажа на способность «Рывок» (динамически берётся из игры с учётом всех ваших перков Реакции и имплантов!). ВЫКЛ: бросок не тратит дополнительную выносливость.")
     public let halfSpinEnableStaminaCost: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "1. Полуоборот")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
     @runtimeProperty("ModSettings.displayName", "Возврат выносливости при подборе ножа")
     @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): если вы подобрали брошенный «Полуоборотом» нож вручную (например, сделав Рывок к телу врага), вам мгновенно восполняется ровно та выносливость, которая была потрачена на этот бросок! Пример: бросок (-20%) + Рывок (-20%) = -40%, подобрали нож → +20% выносливости обратно.")
     public let halfSpinRefundStaminaOnPickup: Bool = true;
 
-    // --- 2. Вращательное метание ---
+    // --- Вращательное метание ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Включить стиль «Вращательное»")
     @runtimeProperty("ModSettings.description", "Нож вращается в полёте по часовой (1 оборот за 2 м). На нечётных дистанциях (3, 5, 7, 9... ±0.5 м) втыкается остриём с обычным уроном. На чётных (2, 4, 6, 8... ±0.5 м) бьёт рукоятью: нож отскакивает и падает на землю (как от машины), а враг получает «Перегрузку оптики» + «Нарушение моторики», затем переходит в поиск (на стыке ±0.1 м — 50/50).")
     public let enableRotational: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Дальность броска (множитель)")
     @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x1.5, Феномен x2.2, Легенда x2.5.")
     @runtimeProperty("ModSettings.step", "0.1")
@@ -187,7 +333,8 @@ public class ThrowingTechConfig {
     public let rotationalRangeMult: Float = 2.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Точность попадания остриём/рукоятью (%)")
     @runtimeProperty("ModSettings.description", "Вероятность попадания остриём на нечётных и рукоятью на чётных метрах. Рекомендуется (Профи): 80%. С авто-балансом: Новичок 65%, Феномен 85%, Легенда 90%.")
     @runtimeProperty("ModSettings.step", "5")
@@ -196,7 +343,8 @@ public class ThrowingTechConfig {
     public let rotationalPrimaryChance: Int32 = 80;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Шок рукоятью — обычные враги (сек)")
     @runtimeProperty("ModSettings.description", "Средняя длительность Перегрузки оптики + Нарушения моторики для обычных врагов (±0.5 с). Рекомендуется (Профи): 3.5 с (3.0–4.0 с). С авто-балансом: Новичок ~2.3 с, Феномен ~4.3 с, Легенда ~4.8 с.")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -205,7 +353,8 @@ public class ThrowingTechConfig {
     public let rotationalStunSec: Float = 3.5;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Шок рукоятью — сильные враги (% от базового)")
     @runtimeProperty("ModSettings.description", "Сильные враги (элита, офицеры, Макс-Так) быстрее оправляются от удара рукоятью. Рекомендуется: 55% (на Профи это ~1.7–2.2 с; на Новичке ~1.0–1.5 с).")
     @runtimeProperty("ModSettings.step", "5")
@@ -214,7 +363,8 @@ public class ThrowingTechConfig {
     public let rotationalStrongStunPct: Int32 = 55;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Шок рукоятью — боссы и киберпсихи (сек)")
     @runtimeProperty("ModSettings.description", "Короткое оглушение для боссов и киберпсихов (±0.25 с), чтобы не делать стиль имбой. Рекомендуется (Профи): 1.25 с (1.0–1.5 с). С авто-балансом: Новичок 0.75–1.1 с, Профи 1.0–1.5 с, Феномен 1.1–1.5 с, Легенда 1.2–1.5 с.")
     @runtimeProperty("ModSettings.step", "0.25")
@@ -223,7 +373,8 @@ public class ThrowingTechConfig {
     public let rotationalBossStunSec: Float = 1.25;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "2. Вращательное метание")
+    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.category.order", "6")
     @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
     @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x1.0 (стандартный). С авто-балансом: Новичок x1.5, Профи и выше — x1.0.")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -231,16 +382,18 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "4.0")
     public let rotationalCooldownMult: Float = 1.0;
 
-    // --- 3. Безоборотка+ ---
+    // --- Безоборотка+ ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.category.order", "7")
     @runtimeProperty("ModSettings.displayName", "Включить стиль «Безоборотка+»")
     @runtimeProperty("ModSettings.description", "Усиленный прямой бросок на повышенную дистанцию за счёт более долгого обычного возврата ножа (Жонглёр и подбор с тела работают мгновенно).")
     public let enableExtendedNoSpin: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.category.order", "7")
     @runtimeProperty("ModSettings.displayName", "Дальность броска (множитель)")
     @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x1.5, Феномен x2.2, Легенда x2.5.")
     @runtimeProperty("ModSettings.step", "0.1")
@@ -249,7 +402,8 @@ public class ThrowingTechConfig {
     public let noSpinRangeMult: Float = 2.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.category.order", "7")
     @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
     @runtimeProperty("ModSettings.description", "Во сколько раз дольше тикает обычный таймер возврата (Жонглёр и подбор с тела всегда мгновенны). Рекомендуется (Профи): x4.0. С авто-балансом: Новичок x5.5, Феномен x3.5, Легенда x3.0.")
     @runtimeProperty("ModSettings.step", "0.5")
@@ -258,128 +412,21 @@ public class ThrowingTechConfig {
     public let noSpinCooldownMult: Float = 4.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.category.order", "7")
     @runtimeProperty("ModSettings.displayName", "Требовать и снимать выносливость при броске")
     @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): усиленный дальний бросок «Безобороткой+» требует достаточного запаса выносливости и снимает заданный ниже процент (50%) при броске. Если текущая выносливость ниже порога — метнуть нож «Безобороткой+» невозможно, пока выносливость не восстановится. ВЫКЛ: бросок без ограничений по выносливости.")
     public let noSpinEnableStaminaCost: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "3. Безоборотка+")
+    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.category.order", "7")
     @runtimeProperty("ModSettings.displayName", "Расход и мин. порог выносливости (%)")
     @runtimeProperty("ModSettings.description", "Сколько % от макс. выносливости снимается за бросок «Безобороткой+» и какой минимум выносливости нужен, чтобы бросок вообще состоялся. Рекомендуется: 50%.")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "0")
     @runtimeProperty("ModSettings.max", "100")
     public let noSpinStaminaCostPct: Int32 = 50;
-
-    // --- 4. Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "4. Рикошет ножа (Легенда)")
-    @runtimeProperty("ModSettings.displayName", "Включить рикошет ножа (Хладнокровие 20)")
-    @runtimeProperty("ModSettings.description", "Открывается строго на ранге «Легенда» (20 Хладнокровия). Работает для всех стилей метания ножей (включая Полуоборот). При броске в твёрдую поверхность под пологим углом нож реально рикошетит (1 отскок); при ударе прямо в лоб — втыкается в стену.")
-    public let enableRicochet: Bool = true;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "4. Рикошет ножа (Легенда)")
-    @runtimeProperty("ModSettings.displayName", "Шлейф предпросмотра рикошета")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (рекомендуется для реализма): рикошет без искусственной линии. ВКЛ: включает встроенный 3D-шлейф предпросмотра рикошета движка.")
-    public let ricochetShowPreview: Bool = false;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "4. Рикошет ножа (Легенда)")
-    @runtimeProperty("ModSettings.displayName", "Подмагничивание рикошета к врагу")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): чистая честная физика — угол падения равен углу отражения. ВКЛ: после отскока нож мягко доводится на ближайшего врага в узком конусе (~18°), как у Power-оружия.")
-    public let ricochetMagnetism: Bool = false;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "4. Рикошет ножа (Легенда)")
-    @runtimeProperty("ModSettings.displayName", "Макс. угол рикошета к поверхности (°)")
-    @runtimeProperty("ModSettings.description", "Если угол удара к плоскости стены меньше или равен этому значению — нож рикошетит; если больше (удар в лоб) — втыкается. Рекомендуется: 60°.")
-    @runtimeProperty("ModSettings.step", "5")
-    @runtimeProperty("ModSettings.min", "25")
-    @runtimeProperty("ModSettings.max", "85")
-    public let ricochetMaxAngle: Int32 = 60;
-
-    // --- 5. Реакции врагов (баланс) ---
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Тревога при выживании («Вращательное» / «Безоборотка+»)")
-    @runtimeProperty("ModSettings.description", "Спецправило для дальнобойных стилей («Вращательное» и «Безоборотка+») в обход модов зрения и Silent Silencers (на обычной Безоборотке и огнестреле НЕ действует!). Если враг выжил после попадания, он 100% замечает откуда прилетело и включает поиск (пока ищет ТОЛЬКО ОН один). У вас есть 5 с (настраивается), чтобы добить его или сменить позицию — если за это время враг не убит, включается ОБЩАЯ ТРЕВОГА (бой для всех вокруг).")
-    public let enableLongRangeAlert: Bool = true;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Мин. дистанция срабатывания правила (м)")
-    @runtimeProperty("ModSettings.description", "Начиная с этой дистанции выживший враг от «Вращательного» или «Безоборотки+» 100% замечает направление броска и запускает таймер общей тревоги (0 — на любой дистанции). Рекомендуется: 12 м.")
-    @runtimeProperty("ModSettings.step", "1.0")
-    @runtimeProperty("ModSettings.min", "0.0")
-    @runtimeProperty("ModSettings.max", "35.0")
-    public let longRangeAlertDist: Float = 12.0;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Время до общей тревоги (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько секунд раненный враг ищет вас в одиночку (давая шанс добить его или сменить позицию). Если по истечении таймера враг всё ещё жив — включается общая тревога и полный бой! 0 — никогда не поднимать общую тревогу, ищет только сам раненый. Рекомендуется: 5.0 с.")
-    @runtimeProperty("ModSettings.step", "0.5")
-    @runtimeProperty("ModSettings.min", "0.0")
-    @runtimeProperty("ModSettings.max", "15.0")
-    public let longRangeGraceSec: Float = 5.0;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Радиус общей тревоги (м)")
-    @runtimeProperty("ModSettings.description", "В каком радиусе вокруг выжившего врага все его товарищи (плюс система безопасности базы) поднимаются в бой по истечении 5 секунд (0 — в бой переходит только сам раненый). Рекомендуется: 20 м.")
-    @runtimeProperty("ModSettings.step", "1.0")
-    @runtimeProperty("ModSettings.min", "0.0")
-    @runtimeProperty("ModSettings.max", "40.0")
-    public let longRangeSquadRadius: Float = 20.0;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Смещение для ухода из точки броска (м)")
-    @runtimeProperty("ModSettings.description", "Если за 5 секунд вы не убили врага, но успели отойти в тени на это расстояние, общая тревога всё равно поднимется, но враги будут штурмовать старую точку броска, а не вашу новую позицию. Рекомендуется: 5 м.")
-    @runtimeProperty("ModSettings.step", "1.0")
-    @runtimeProperty("ModSettings.min", "1.0")
-    @runtimeProperty("ModSettings.max", "15.0")
-    public let longRangeRelocateDist: Float = 5.0;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Реакция свидетелей на убийство товарища")
-    @runtimeProperty("ModSettings.description", "Работает для всех стилей метания в тандеме с Silent Silencers (без перенастройки). Если враг убит ножом на глазах у рядом стоящих соратников (поле зрения ±80° без стен), они переходят в тревогу и включают режим поиска! Позиция Ви при этом НЕ раскрывается автоматически. Можно выключить в любой момент прямо во время задания.")
-    public let enableWitnessKillReaction: Bool = true;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Дальность видимости убийства свидетелями (м)")
-    @runtimeProperty("ModSettings.description", "На каком максимальном расстоянии соратники, смотрящие в сторону жертвы (без стен между ними), замечают её смерть от ножа и переходят в режим поиска. Рекомендуется: 12 м.")
-    @runtimeProperty("ModSettings.step", "1.0")
-    @runtimeProperty("ModSettings.min", "3.0")
-    @runtimeProperty("ModSettings.max", "25.0")
-    public let witnessKillRadius: Float = 12.0;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Слышимость падения тела за спиной (м)")
-    @runtimeProperty("ModSettings.description", "На каком расстоянии соратник, стоящий спиной/боком (но без стены между вами), услышит глухой удар и падение убитого товарища. 0.0 — реагируют строго только если увидели глазами. Рекомендуется: 2.5 м.")
-    @runtimeProperty("ModSettings.step", "0.5")
-    @runtimeProperty("ModSettings.min", "0.0")
-    @runtimeProperty("ModSettings.max", "6.0")
-    public let witnessCloseHearRadius: Float = 2.5;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Свидетели подходят осмотреть тело")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): свидетель прерывает разговор/патруль и подбегает к телу товарища (а раненный с дальней дистанции делает шаг в сторону броска). ВЫКЛ: враги переходят в тревогу и осматриваются без принудительной команды движения — полезно на заданиях со строгими скриптовыми точками NPC.")
-    public let witnessMoveToBody: Bool = true;
-
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
-    @runtimeProperty("ModSettings.displayName", "Реакции для уличных банд и патрулей (жёлт./голуб.)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): реакции дальних бросков и свидетелей работают на ВСЕХ потенциальных врагах — включая уличные банды, патрули Баргеста в Пёсьем городе, NCPD и охрану с жёлтым/голубым маркером. ВЫКЛ: только на уже враждебных/агрессивных врагах (полезно, если на задании не хочется будить нейтральных NPC).")
-    public let reactNeutralGangsAndPatrols: Bool = true;
 }
 
 // ============================================================================
