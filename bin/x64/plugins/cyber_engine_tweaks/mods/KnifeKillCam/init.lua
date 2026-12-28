@@ -19,6 +19,7 @@ local defaults = {
     enabled = true,
     holdAimToKeep = true,
     allowAnyDamageableNPC = true,
+    alwaysOnLastEnemy = true,
     chancePercent = 100,
     targetFilter = TARGET_LETHAL,
     headshotOnly = false,
@@ -841,6 +842,53 @@ local function initCameraScene(cam, startPos, headPos, slowPercent)
     setSlowMo(slowPercent)
 end
 
+-- Проверяет, является ли target последним живым враждебным врагом в схватке (в радиусе 30 м)
+local function isLastLivingEnemy(player, target)
+    if not settings.alwaysOnLastEnemy then return false end
+    if not player or not IsDefined(player) or not target or not IsDefined(target) then return false end
+
+    local okCheck, result = pcall(function()
+        local isHostileOrCombat = false
+        if target:IsInCombat() then
+            isHostileOrCombat = true
+        elseif GameObject.GetAttitudeBetween(player, target) == EAIAttitude.AIA_Hostile then
+            isHostileOrCombat = true
+        end
+        if not isHostileOrCombat then
+            return false
+        end
+
+        local targetHash = target:GetEntityID().hash
+        local ts = Game.GetTargetingSystem()
+        if not ts then return false end
+
+        local q = TSQ_NPC()
+        q.testedSet = TargetingSet.Complete
+        q.maxDistance = 30.0
+        q.ignoreInstigator = true
+        local okParts, parts = ts:GetTargetParts(player, q)
+        if not okParts or not parts then return false end
+
+        local checked = {}
+        for _, part in ipairs(parts) do
+            local ent = part:GetComponent() and part:GetComponent():GetEntity() or nil
+            if ent and IsDefined(ent) and ent:IsA("NPCPuppet") then
+                local h = ent:GetEntityID().hash
+                if h ~= targetHash and not checked[h] then
+                    checked[h] = true
+                    if ScriptedPuppet.IsActive(ent) and not ScriptedPuppet.IsDefeated(ent) then
+                        if ent:IsInCombat() or GameObject.GetAttitudeBetween(player, ent) == EAIAttitude.AIA_Hostile then
+                            return false
+                        end
+                    end
+                end
+            end
+        end
+        return true
+    end)
+    return okCheck and result == true
+end
+
 -- Запуск для метательного оружия (реальный летящий нож/топор)
 local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
@@ -891,7 +939,10 @@ local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     if dist < settings.minDistance then return end
     if not passesTargetFilter(target, nil) then return end
     if not passesHeadshotCheck(cam, headPos) then return end
-    if settings.chancePercent < 100 and math.random(1, 100) > settings.chancePercent then return end
+    if settings.chancePercent < 100 then
+        local forceLast = isLastLivingEnemy(player, target)
+        if not forceLast and math.random(1, 100) > settings.chancePercent then return end
+    end
 
     if state == STATE_RETURN then
         stopKillCamImmediately()
@@ -934,7 +985,10 @@ local function tryStartConfirmedKillCam(target, hitPos, knownLethal)
     local dist = vecLen(vecSub(aimFocus, startPos))
     if dist < settings.minDistance then return end
 
-    if settings.chancePercent < 100 and math.random(1, 100) > settings.chancePercent then return end
+    if settings.chancePercent < 100 then
+        local forceLast = knownLethal and isLastLivingEnemy(player, target)
+        if not forceLast and math.random(1, 100) > settings.chancePercent then return end
+    end
 
     if state == STATE_RETURN then
         stopKillCamImmediately()
@@ -1073,6 +1127,14 @@ local function setupMenu()
         "Если включено, камера срабатывает на любых NPC, которым можно нанести урон (прохожие, полиция, нейтралы), исключая союзников, детей и неуязвимых.",
         settings.allowAnyDamageableNPC, defaults.allowAnyDamageableNPC,
         function(v) settings.allowAnyDamageableNPC = v; saveSettings() end
+    )
+
+    nativeSettings.addSwitch(
+        "/KnifeKillCam/main",
+        "Всегда на последнем враге в бою",
+        "Если включено, последний живой враг в перестрелке (в радиусе 30 м) гарантированно получает киношный Kill-Cam, даже если общий «Шанс срабатывания» снижен (например, до 25–30%).",
+        settings.alwaysOnLastEnemy, defaults.alwaysOnLastEnemy,
+        function(v) settings.alwaysOnLastEnemy = v; saveSettings() end
     )
 
     nativeSettings.addRangeInt(

@@ -47,6 +47,9 @@ local defaults = {
     rampInMs = 1000,
     rampOutMs = 1000,
     respectOtherSlowMo = true,
+    limitConcentration = false,
+    maxConcentrationSec = 4.0,
+    staminaDrainPerSec = 0,
 }
 
 local settings = {
@@ -57,6 +60,9 @@ local settings = {
     rampInMs = defaults.rampInMs,
     rampOutMs = defaults.rampOutMs,
     respectOtherSlowMo = defaults.respectOtherSlowMo,
+    limitConcentration = defaults.limitConcentration,
+    maxConcentrationSec = defaults.maxConcentrationSec,
+    staminaDrainPerSec = defaults.staminaDrainPerSec,
 }
 
 local progress = 0.0
@@ -64,6 +70,8 @@ local currentPercent = defaults.standSlowdownPercent
 local isApplied = false
 local lastDilation = 1.0
 local otherSlowMoYieldUntil = 0.0
+local concentrationElapsed = 0.0
+local concentrationExhausted = false
 local isOverlayOpen = false
 local psmDefs = nil
 local uiDefs = nil
@@ -339,6 +347,49 @@ local function setupMenu()
             saveSettings()
         end
     )
+
+    nativeSettings.addSwitch(
+        "/ThrowingSlowMo/main",
+        "Лимит концентрации (хардкор)",
+        "ВЫКЛ (по умолчанию): замедление работает всё время, пока вы целитесь. ВКЛ: ограничивает длительность замедления за одно прицеливание и/или плавно расходует выносливость, после чего время мягко возвращается к норме.",
+        settings.limitConcentration,
+        defaults.limitConcentration,
+        function(state)
+            settings.limitConcentration = state
+            saveSettings()
+        end
+    )
+
+    nativeSettings.addRangeFloat(
+        "/ThrowingSlowMo/main",
+        "Макс. длительность концентрации (сек)",
+        "Работает при включённом «Лимите концентрации». Сколько реальных секунд длится замедление за одно прицеливание (0 — без лимита по времени, только по выносливости). По умолчанию: 4.0 с.",
+        0.0,
+        15.0,
+        0.5,
+        "%.1f",
+        settings.maxConcentrationSec,
+        defaults.maxConcentrationSec,
+        function(value)
+            settings.maxConcentrationSec = value
+            saveSettings()
+        end
+    )
+
+    nativeSettings.addRangeInt(
+        "/ThrowingSlowMo/main",
+        "Расход выносливости в замедлении (%/сек)",
+        "Работает при включённом «Лимите концентрации». Сколько % выносливости тратится в реальную секунду во время замедления (0 — выносливость не расходуется). Когда выносливость на нуле — замедление плавно отключается.",
+        0,
+        40,
+        5,
+        settings.staminaDrainPerSec,
+        defaults.staminaDrainPerSec,
+        function(value)
+            settings.staminaDrainPerSec = value
+            saveSettings()
+        end
+    )
 end
 
 registerForEvent("onInit", function()
@@ -437,6 +488,40 @@ registerForEvent("onUpdate", function(delta)
 
     local dt = clamp(tonumber(delta) or 0.0, 0.0, 0.1)
     local aiming, targetPercent = getAimingAndTargetPercent(player)
+
+    -- Опциональный лимит концентрации (таймер + плавный расход выносливости)
+    if aiming then
+        if settings.limitConcentration then
+            if not concentrationExhausted then
+                concentrationElapsed = concentrationElapsed + dt
+                if settings.maxConcentrationSec > 0.05 and concentrationElapsed >= settings.maxConcentrationSec then
+                    concentrationExhausted = true
+                elseif settings.staminaDrainPerSec > 0 and player and IsDefined(player) then
+                    local okStam, curStam = pcall(function()
+                        return Game.GetStatPoolsSystem():GetStatPoolValue(player:GetEntityID(), gamedataStatPoolType.Stamina, true)
+                    end)
+                    if okStam and type(curStam) == "number" then
+                        if curStam <= 1.0 then
+                            concentrationExhausted = true
+                        else
+                            pcall(function()
+                                PlayerStaminaHelpers.ModifyStamina(player, -(settings.staminaDrainPerSec * dt), true)
+                            end)
+                        end
+                    end
+                end
+            end
+            if concentrationExhausted then
+                aiming = false
+            end
+        else
+            concentrationElapsed = 0.0
+            concentrationExhausted = false
+        end
+    else
+        concentrationElapsed = 0.0
+        concentrationExhausted = false
+    end
 
     if aiming then
         if progress <= 0.001 then

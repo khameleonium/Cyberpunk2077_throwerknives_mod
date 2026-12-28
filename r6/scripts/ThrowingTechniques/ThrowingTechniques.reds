@@ -88,6 +88,13 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "15.0")
     public let knifeDespawnDelaySec: Float = 3.5;
 
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.category.order", "1")
+    @runtimeProperty("ModSettings.displayName", "Звуки и тактильная отдача (геймпад)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): включает встроенные звуки игры и вибрацию геймпада при смене стиля, отказе броска из-за нехватки выносливости в «Безоборотке+», тупом ударе рукоятью во «Вращательном» и тяжёлом попадании «Полуоборотом».")
+    public let enableSoundAndRumble: Bool = true;
+
     // --- Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -211,6 +218,51 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): реакции дальних бросков и свидетелей работают на ВСЕХ потенциальных врагах — включая уличные банды, патрули Баргеста в Пёсьем городе, NCPD и охрану с жёлтым/голубым маркером. ВЫКЛ: только на уже враждебных/агрессивных врагах (полезно, если на задании не хочется будить нейтральных NPC).")
     public let reactNeutralGangsAndPatrols: Bool = true;
 
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Снижать уворот боссов и врагов от ножей")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): боссам, киберпсихам и быстрым врагам с Керензиковым/Сандевистаном становится сложнее увернуться от выбранных ниже стилей метания (по умолчанию — только «Полуоборот»). ВЫКЛ: враги и боссы уворачиваются как в оригинальной игре.")
+    public let enableAntiDodge: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Снижение шанса уворота от ножа (%)")
+    @runtimeProperty("ModSettings.description", "На сколько % снижается шанс уворота врагов и боссов, умеющих уклоняться от ножей, против включённых ниже стилей. По умолчанию: 80% (уворот сработает лишь ~1 раз из 5). 100% — увернуться вообще невозможно; 0% — ванильное поведение.")
+    @runtimeProperty("ModSettings.step", "5")
+    @runtimeProperty("ModSettings.min", "0")
+    @runtimeProperty("ModSettings.max", "100")
+    public let antiDodgeReductionPct: Int32 = 80;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Полуоборот")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): снижает шанс уворота врагов и боссов от стиля «Полуоборот».")
+    public let antiDodgeHalfSpin: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Безоборотка+")
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от стиля «Безоборотка+».")
+    public let antiDodgeNoSpinPlus: Bool = false;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Вращательное")
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от стиля «Вращательное».")
+    public let antiDodgeRotational: Bool = false;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.category.order", "3")
+    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Безоборотка (стандарт)")
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от обычного стиля «Безоборотка».")
+    public let antiDodgeStandard: Bool = false;
+
     // --- Индикатор на экране ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -250,6 +302,20 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "44")
     public let hudFontSize: Int32 = 26;
 
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
+    @runtimeProperty("ModSettings.displayName", "Глазомер метателя (дистанция под прицелом)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): во время прицеливания ножом показывает точную дистанцию до цели в метрах прямо под прицелом (исчезает сразу после отпускания прицела). Помогает точно чувствовать предел «Полуоборота» и чётные/нечётные метры во «Вращательном».")
+    public let showRangefinder: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.category.order", "4")
+    @runtimeProperty("ModSettings.displayName", "Цветовые подсказки глазомера (лезвие/рукоять/предел)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): в «Полуобороте» зелёный = достанет, красный = сорвётся; во «Вращательном» голубой = лезвие, оранжевый = рукоять, жёлтый = стык 50/50. ВЫКЛ: показываются только нейтральные белые метры без подсказок (для хардкора).")
+    public let rangefinderColorHints: Bool = true;
+
     // --- Полуоборот ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
@@ -268,6 +334,16 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.min", "2.0")
     @runtimeProperty("ModSettings.max", "20.0")
     public let halfSpinMaxDist: Float = 8.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.category.order", "5")
+    @runtimeProperty("ModSettings.displayName", "Инерция броска в Рывке/подкате (+м)")
+    @runtimeProperty("ModSettings.description", "Бросок «Полуоборотом» прямо во время Рывка (Dash), воздушного рывка или подката получает импульс движения: эффективная дистанция увеличивается на указанное число метров, а нож летит быстрее. 0.0 — отключить бонус. По умолчанию: +2.0 м.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "5.0")
+    public let halfSpinDashBonusDist: Float = 2.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Полуоборот")
@@ -489,14 +565,397 @@ public class TTMeshHelper {
 // 3. Главная система стилей (независимо на каждую из 3 ячеек оружия!)
 // ============================================================================
 
+public class TTLowStaminaFlashEndCallback extends DelayCallback {
+    public let sys: wref<ThrowingTechSystem>;
+
+    public func Call() -> Void {
+        if IsDefined(this.sys) {
+            this.sys.RefreshHudLabel();
+        }
+    }
+}
+
+public class TTRangefinderTickCallback extends DelayCallback {
+    public let sys: wref<ThrowingTechSystem>;
+    public let player: wref<PlayerPuppet>;
+    public let token: Int32;
+
+    public func Call() -> Void {
+        if IsDefined(this.sys) && IsDefined(this.player) {
+            this.sys.OnRangefinderTick(this.player, this.token);
+        }
+    }
+}
+
 public class ThrowingTechSystem extends ScriptableSystem {
     private let m_weaponRoster: wref<WeaponRosterGameController>;
+    private let m_crosshairContainer: wref<gameuiCrosshairContainerController>;
     private let m_recentProjectiles: array<wref<MeleeProjectile>>;
     private let m_previewModsApplied: Bool;
     private let m_previewWeaponID: StatsObjectID;
     private let m_previewPlayerID: StatsObjectID;
     private let m_previewWeaponMods: array<ref<gameStatModifierData>>;
     private let m_previewPlayerMod: ref<gameStatModifierData>;
+    private let m_antiDodgeThrowRollTime: Float;
+    private let m_antiDodgeUntilTime: Float;
+    private let m_antiDodgeSuppressActive: Bool;
+    private let m_aimAntiDodgeTargetId: EntityID;
+    private let m_aimAntiDodgeUntilTime: Float;
+    private let m_aimAntiDodgeSuppress: Bool;
+    private let m_lowStaminaFlashUntil: Float;
+    private let m_lastLowStamFeedbackTime: Float;
+    private let m_rangefinderToken: Int32;
+    private let m_rangefinderActive: Bool;
+
+    public func RegisterCrosshairContainer(ctrl: ref<gameuiCrosshairContainerController>) -> Void {
+        this.m_crosshairContainer = ctrl;
+    }
+
+    public func PlayRumblePreset(player: ref<PlayerPuppet>, presetName: String) -> Void {
+        if !IsDefined(player) {
+            return;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableSoundAndRumble {
+            return;
+        }
+        let rumbleName: CName = TDB.GetCName(TDBID.Create("rumble.local." + presetName));
+        if IsNameValid(rumbleName) {
+            GameObject.PlaySound(player, rumbleName);
+        }
+    }
+
+    public func PlayStyleSwitchFeedback(player: ref<PlayerPuppet>) -> Void {
+        if !IsDefined(player) {
+            return;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableSoundAndRumble {
+            return;
+        }
+        GameInstance.GetAudioSystem(player.GetGame()).Play(n"ui_menu_onpress");
+        this.PlayRumblePreset(player, "light_fast");
+    }
+
+    public func PlayLowStaminaFeedback(player: ref<PlayerPuppet>) -> Void {
+        if !IsDefined(player) {
+            return;
+        }
+        let game: GameInstance = player.GetGame();
+        let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(game));
+        if (now - this.m_lastLowStamFeedbackTime) >= 0.0 && (now - this.m_lastLowStamFeedbackTime) < 0.45 {
+            return;
+        }
+        this.m_lastLowStamFeedbackTime = now;
+        this.m_lowStaminaFlashUntil = now + 0.90;
+
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if cfg.enabled && cfg.enableSoundAndRumble {
+            GameInstance.GetAudioSystem(game).Play(n"ui_menu_item_crafting_fail");
+            this.PlayRumblePreset(player, "medium_pulse");
+        }
+        this.RefreshHudLabel();
+
+        let cb = new TTLowStaminaFlashEndCallback();
+        cb.sys = this;
+        GameInstance.GetDelaySystem(game).DelayCallback(cb, 0.95, false);
+    }
+
+    public func IsLowStaminaFlashActive(game: GameInstance) -> Bool {
+        let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(game));
+        return now <= this.m_lowStaminaFlashUntil;
+    }
+
+    public func PlayButtHitFeedback(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>) -> Void {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableSoundAndRumble {
+            return;
+        }
+        if IsDefined(npc) {
+            GameObject.PlaySoundEvent(npc, n"w_melee_finisher_savage_sling_throw_impact_npc");
+        }
+        if IsDefined(player) {
+            this.PlayRumblePreset(player, "light_fast");
+        }
+    }
+
+    public func PlayHalfSpinImpactFeedback(player: ref<PlayerPuppet>) -> Void {
+        if IsDefined(player) {
+            this.PlayRumblePreset(player, "medium_pulse");
+        }
+    }
+
+    public func IsPlayerDashingOrSliding(player: ref<PlayerPuppet>) -> Bool {
+        if !IsDefined(player) {
+            return false;
+        }
+        let game: GameInstance = player.GetGame();
+        let bb: ref<IBlackboard> = GameInstance.GetBlackboardSystem(game).GetLocalInstanced(player.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
+        if IsDefined(bb) {
+            let loco: Int32 = bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.Locomotion);
+            if loco == EnumInt(gamePSMLocomotionStates.Dodge)
+                || loco == EnumInt(gamePSMLocomotionStates.DodgeAir)
+                || loco == EnumInt(gamePSMLocomotionStates.Slide)
+                || loco == EnumInt(gamePSMLocomotionStates.SlideFall)
+                || loco == EnumInt(gamePSMLocomotionStates.CrouchDodge)
+            {
+                return true;
+            }
+            let locoDet: Int32 = bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.LocomotionDetailed);
+            if locoDet == EnumInt(gamePSMDetailedLocomotionStates.Slide)
+                || locoDet == EnumInt(gamePSMDetailedLocomotionStates.SlideFall)
+                || locoDet == EnumInt(gamePSMDetailedLocomotionStates.Dodge)
+                || locoDet == EnumInt(gamePSMDetailedLocomotionStates.DodgeAir)
+            {
+                return true;
+            }
+        }
+        return StatusEffectSystem.ObjectHasStatusEffectWithTag(player, n"JustDodged");
+    }
+
+    public func GetEffectiveHalfSpinMaxDist(player: ref<PlayerPuppet>, tier: ECoolMasteryTier) -> Float {
+        let baseDist: Float = this.GetHalfSpinMaxDist(tier);
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if cfg.halfSpinDashBonusDist > 0.05 && this.IsPlayerDashingOrSliding(player) {
+            return baseDist + cfg.halfSpinDashBonusDist;
+        }
+        return baseDist;
+    }
+
+    public func StartRangefinder(player: ref<PlayerPuppet>) -> Void {
+        if !IsDefined(player) {
+            return;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.showRangefinder {
+            this.StopRangefinder();
+            return;
+        }
+        this.m_rangefinderToken += 1;
+        this.m_rangefinderActive = true;
+        this.OnRangefinderTick(player, this.m_rangefinderToken);
+    }
+
+    public func StopRangefinder() -> Void {
+        this.m_rangefinderToken += 1;
+        this.m_rangefinderActive = false;
+        if IsDefined(this.m_crosshairContainer) {
+            this.m_crosshairContainer.TT_HideRangefinder();
+        }
+    }
+
+    public func OnRangefinderTick(player: ref<PlayerPuppet>, token: Int32) -> Void {
+        if !this.m_rangefinderActive || token != this.m_rangefinderToken || !IsDefined(player) || player.IsDead() {
+            if IsDefined(this.m_crosshairContainer) {
+                this.m_crosshairContainer.TT_HideRangefinder();
+            }
+            return;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.showRangefinder {
+            this.StopRangefinder();
+            return;
+        }
+        let game: GameInstance = player.GetGame();
+        let bb: ref<IBlackboard> = GameInstance.GetBlackboardSystem(game).GetLocalInstanced(player.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
+        let weapon: ref<WeaponObject> = ScriptedPuppet.GetActiveWeapon(player);
+        let isTargeting: Bool = IsDefined(bb) && bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.MeleeWeapon) == EnumInt(gamePSMMeleeWeapon.Targeting);
+        if !isTargeting || !this.IsKnifeWeapon(weapon) {
+            this.StopRangefinder();
+            return;
+        }
+
+        if IsDefined(this.m_crosshairContainer) {
+            let dist: Float = -1.0;
+            let origin: Vector4 = player.GetWorldPosition();
+            let cam: ref<FPPCameraComponent> = player.GetFPPCameraComponent();
+            if IsDefined(cam) {
+                origin = Matrix.GetTranslation(cam.GetLocalToWorld());
+            }
+            let ts: ref<TargetingSystem> = GameInstance.GetTargetingSystem(game);
+            if IsDefined(ts) {
+                let lookObj: ref<GameObject> = ts.GetLookAtObject(player, false, false);
+                if IsDefined(lookObj) && lookObj.IsNPC() {
+                    dist = Vector4.Distance(origin, lookObj.GetWorldPosition());
+                } else {
+                    let lookPos: Vector4 = ts.GetLookAtPosition(player, true, false);
+                    if !Vector4.IsZero(lookPos) {
+                        dist = Vector4.Distance(origin, lookPos);
+                    }
+                }
+            }
+
+            if dist > 0.2 && dist < 80.0 {
+                let tenths: Int32 = RoundMath(dist * 10.0);
+                let whole: Int32 = tenths / 10;
+                let frac: Int32 = tenths - (whole * 10);
+                let distStr: String = IntToString(whole) + "." + IntToString(frac) + " м";
+                let color: HDRColor = new HDRColor(0.92, 0.96, 1.0, 0.88);
+                let style: EThrowingStyle = this.GetActiveStyle(player, weapon);
+                let tier: ECoolMasteryTier = this.GetCoolTier(player);
+
+                if cfg.rangefinderColorHints {
+                    if Equals(style, EThrowingStyle.HalfSpin) {
+                        let effMax: Float = this.GetEffectiveHalfSpinMaxDist(player, tier);
+                        let hasBoost: Bool = cfg.halfSpinDashBonusDist > 0.05 && this.IsPlayerDashingOrSliding(player);
+                        if dist <= effMax {
+                            color = new HDRColor(0.30, 0.98, 0.55, 0.95);
+                            if hasBoost {
+                                distStr = distStr + " [РЫВОК]";
+                            }
+                        } else {
+                            color = new HDRColor(1.0, 0.25, 0.25, 0.95);
+                            distStr = distStr + " [ДАЛЕКО]";
+                        }
+                    } else if Equals(style, EThrowingStyle.Rotational) {
+                        let dFrac: Float = dist - Cast<Float>(FloorF(dist));
+                        if dist >= 0.4 && AbsF(dFrac - 0.5) <= 0.1 {
+                            color = new HDRColor(1.0, 0.88, 0.25, 0.95);
+                            distStr = distStr + " [50/50]";
+                        } else {
+                            let nearestInt: Int32 = RoundMath(dist);
+                            if nearestInt <= 1 || (nearestInt % 2) == 1 {
+                                color = new HDRColor(0.35, 0.92, 1.0, 0.95);
+                                distStr = distStr + " [ЛЕЗВИЕ]";
+                            } else {
+                                color = new HDRColor(1.0, 0.58, 0.18, 0.95);
+                                distStr = distStr + " [РУКОЯТЬ]";
+                            }
+                        }
+                    } else if Equals(style, EThrowingStyle.ExtendedNoSpin) {
+                        if cfg.noSpinEnableStaminaCost && cfg.noSpinStaminaCostPct > 0 && !RPGManager.HasStatFlag(player, gamedataStatType.CanIgnoreStamina) {
+                            let curStam: Float = GameInstance.GetStatPoolsSystem(game).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Stamina, true);
+                            if curStam < Cast<Float>(cfg.noSpinStaminaCostPct) {
+                                color = new HDRColor(1.0, 0.25, 0.25, 0.95);
+                                distStr = distStr + " [МАЛО ВЫНОСЛ.]";
+                            }
+                        }
+                    }
+                }
+                this.m_crosshairContainer.TT_UpdateRangefinder(distStr, color);
+            } else {
+                this.m_crosshairContainer.TT_HideRangefinder();
+            }
+        }
+
+        let nextCb = new TTRangefinderTickCallback();
+        nextCb.sys = this;
+        nextCb.player = player;
+        nextCb.token = token;
+        // Реальные 0.06 с (не зависит от ThrowingSlowMo), чтобы дальномер был отзывчивым и в слоу-мо
+        GameInstance.GetDelaySystem(game).DelayCallback(nextCb, 0.06, false);
+    }
+
+    public func IsAntiDodgeStyle(style: EThrowingStyle) -> Bool {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableAntiDodge || cfg.antiDodgeReductionPct <= 0 {
+            return false;
+        }
+        if Equals(style, EThrowingStyle.HalfSpin) {
+            return cfg.antiDodgeHalfSpin;
+        }
+        if Equals(style, EThrowingStyle.ExtendedNoSpin) {
+            return cfg.antiDodgeNoSpinPlus;
+        }
+        if Equals(style, EThrowingStyle.Rotational) {
+            return cfg.antiDodgeRotational;
+        }
+        return cfg.antiDodgeStandard;
+    }
+
+    public func RollAntiDodgeSuppress() -> Bool {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableAntiDodge || cfg.antiDodgeReductionPct <= 0 {
+            return false;
+        }
+        if cfg.antiDodgeReductionPct >= 100 {
+            return true;
+        }
+        return RandRange(0, 100) < cfg.antiDodgeReductionPct;
+    }
+
+    public func BeginThrowAntiDodge(game: GameInstance, style: EThrowingStyle) -> Bool {
+        let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(game));
+        if !this.IsAntiDodgeStyle(style) {
+            this.m_antiDodgeSuppressActive = false;
+            this.m_antiDodgeUntilTime = 0.0;
+            return false;
+        }
+        // Если кубик уже брошен для этого же броска (< 0.25 с назад), используем тот же исход
+        if (now - this.m_antiDodgeThrowRollTime) >= 0.0 && (now - this.m_antiDodgeThrowRollTime) < 0.25 {
+            this.m_antiDodgeUntilTime = now + 1.5;
+            return this.m_antiDodgeSuppressActive;
+        }
+        let suppress: Bool = this.RollAntiDodgeSuppress();
+        this.m_antiDodgeThrowRollTime = now;
+        this.m_antiDodgeUntilTime = now + 1.5;
+        this.m_antiDodgeSuppressActive = suppress;
+        return suppress;
+    }
+
+    public func ClearAimAntiDodge() -> Void {
+        this.m_aimAntiDodgeUntilTime = 0.0;
+        this.m_aimAntiDodgeSuppress = false;
+    }
+
+    public func IsActiveAntiDodgeAim(player: ref<PlayerPuppet>) -> Bool {
+        if !IsDefined(player) {
+            return false;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableAntiDodge || cfg.antiDodgeReductionPct <= 0 {
+            return false;
+        }
+        let weapon: ref<WeaponObject> = GameObject.GetActiveWeapon(player);
+        if !IsDefined(weapon) || !this.IsKnifeWeapon(weapon) {
+            return false;
+        }
+        return this.IsAntiDodgeStyle(this.GetActiveStyle(player, weapon));
+    }
+
+    public func RollAimAntiDodge(game: GameInstance, targetId: EntityID) -> Bool {
+        let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(game));
+        if targetId == this.m_aimAntiDodgeTargetId && now <= this.m_aimAntiDodgeUntilTime {
+            return this.m_aimAntiDodgeSuppress;
+        }
+        let suppress: Bool = this.RollAntiDodgeSuppress();
+        this.m_aimAntiDodgeTargetId = targetId;
+        this.m_aimAntiDodgeUntilTime = now + 2.5;
+        this.m_aimAntiDodgeSuppress = suppress;
+        return suppress;
+    }
+
+    public func ShouldSuppressEnemyDodgeNow(game: GameInstance) -> Bool {
+        let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(game));
+        if this.m_antiDodgeSuppressActive && now <= this.m_antiDodgeUntilTime {
+            return true;
+        }
+        if this.m_aimAntiDodgeSuppress && now <= this.m_aimAntiDodgeUntilTime {
+            return true;
+        }
+        return false;
+    }
+
+    public func IsHitAntiDodgeSuppressed(hitEvent: ref<gameHitEvent>) -> Bool {
+        if !IsDefined(hitEvent) || !IsDefined(hitEvent.attackData) {
+            return false;
+        }
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.enabled || !cfg.enableAntiDodge || cfg.antiDodgeReductionPct <= 0 {
+            return false;
+        }
+        let proj = hitEvent.attackData.GetSource() as MeleeProjectile;
+        if !IsDefined(proj) {
+            proj = this.FindProjectileForWeapon(hitEvent.attackData.GetWeapon());
+        }
+        if IsDefined(proj) {
+            return proj.m_ttAntiDodgeSuppress;
+        }
+        if IsDefined(hitEvent.target) {
+            return this.ShouldSuppressEnemyDodgeNow(hitEvent.target.GetGame());
+        }
+        return false;
+    }
 
     public func RegisterPlayerProjectile(proj: ref<MeleeProjectile>) -> Void {
         if !IsDefined(proj) {
@@ -1042,7 +1501,7 @@ public class ThrowingTechSystem extends ScriptableSystem {
             if this.IsStyleEnabled(candidate) {
                 this.SetStyleForSlot(slotIdx, candidate);
                 if IsDefined(player) {
-                    GameObject.PlaySoundEvent(player, n"ui_menu_hover");
+                    this.PlayStyleSwitchFeedback(player);
                 }
                 return candidate;
             }
@@ -1978,8 +2437,13 @@ public func TT_RefreshStyleLabel() -> Void {
     let tier: ECoolMasteryTier = sys.GetCoolTier(player);
     this.m_ttRosterLabel.SetFontSize(cfg.hudFontSize);
     this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, 60.0 - cfg.hudOffsetY, cfg.hudOffsetX, 0.0));
-    this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier));
-    this.m_ttRosterLabel.SetTintColor(sys.GetStyleColor(style));
+    if sys.IsLowStaminaFlashActive(player.GetGame()) {
+        this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier) + "  [МАЛО ВЫНОСЛ.]");
+        this.m_ttRosterLabel.SetTintColor(new HDRColor(1.0, 0.22, 0.22, 1.0));
+    } else {
+        this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier));
+        this.m_ttRosterLabel.SetTintColor(sys.GetStyleColor(style));
+    }
     this.m_ttRosterLabel.SetVisible(true);
 }
 
@@ -2038,6 +2502,66 @@ private func Unfold() -> Void {
     this.TT_RefreshStyleLabel();
 }
 
+// ============================================================================
+// 7A. «Глазомер метателя» — дистанция под прицелом во время прицеливания ножом
+// ============================================================================
+
+@addField(gameuiCrosshairContainerController)
+private let m_ttRangeLabel: ref<inkText>;
+
+@addMethod(gameuiCrosshairContainerController)
+public func TT_UpdateRangefinder(text: String, color: HDRColor) -> Void {
+    if !IsDefined(this.m_ttRangeLabel) {
+        let root: ref<inkCompoundWidget> = this.GetRootCompoundWidget();
+        if IsDefined(root) {
+            let lbl = new inkText();
+            lbl.SetName(n"TT_RangefinderLabel");
+            lbl.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
+            lbl.SetFontStyle(n"Bold");
+            lbl.SetFontSize(22);
+            lbl.SetFitToContent(true);
+            lbl.SetAnchor(inkEAnchor.Centered);
+            lbl.SetAnchorPoint(new Vector2(0.5, 0.0));
+            lbl.SetHAlign(inkEHorizontalAlign.Center);
+            lbl.SetVAlign(inkEVerticalAlign.Top);
+            lbl.SetMargin(new inkMargin(0.0, 44.0, 0.0, 0.0));
+            lbl.SetVisible(false);
+            lbl.Reparent(root);
+            this.m_ttRangeLabel = lbl;
+        }
+    }
+    if IsDefined(this.m_ttRangeLabel) {
+        this.m_ttRangeLabel.SetText(text);
+        this.m_ttRangeLabel.SetTintColor(color);
+        this.m_ttRangeLabel.SetVisible(true);
+    }
+}
+
+@addMethod(gameuiCrosshairContainerController)
+public func TT_HideRangefinder() -> Void {
+    if IsDefined(this.m_ttRangeLabel) {
+        this.m_ttRangeLabel.SetVisible(false);
+    }
+}
+
+@wrapMethod(gameuiCrosshairContainerController)
+protected cb func OnPlayerAttach(playerGameObject: ref<GameObject>) -> Bool {
+    let ret: Bool = wrappedMethod(playerGameObject);
+    if IsDefined(playerGameObject) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(playerGameObject.GetGame());
+        if IsDefined(sys) {
+            sys.RegisterCrosshairContainer(this);
+        }
+    }
+    return ret;
+}
+
+@wrapMethod(gameuiCrosshairContainerController)
+protected cb func OnPlayerDetach(playerGameObject: ref<GameObject>) -> Bool {
+    this.TT_HideRangefinder();
+    return wrappedMethod(playerGameObject);
+}
+
 // Блокировка броска «Безобороткой+», если текущая выносливость ниже заданного порога (по умолчанию 50%)
 @wrapMethod(MeleeThrowAttackDecisions)
 protected const func EnterCondition(const stateContext: ref<StateContext>, const scriptInterface: ref<StateGameScriptInterface>) -> Bool {
@@ -2055,6 +2579,7 @@ protected const func EnterCondition(const stateContext: ref<StateContext>, const
                 if Equals(style, EThrowingStyle.ExtendedNoSpin) {
                     let curStaminaPct: Float = GameInstance.GetStatPoolsSystem(scriptInterface.GetGame()).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Stamina, true);
                     if curStaminaPct < Cast<Float>(cfg.noSpinStaminaCostPct) {
+                        sys.PlayLowStaminaFeedback(player);
                         return false;
                     }
                 }
@@ -2099,8 +2624,13 @@ public func OnEnter(stateContext: ref<StateContext>, scriptInterface: ref<StateG
     let weapon: ref<WeaponObject> = MeleeTransition.GetWeaponObject(scriptInterface);
     if IsDefined(player) && IsDefined(weapon) {
         let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(scriptInterface.GetGame());
-        if IsDefined(sys) && sys.CanUseRicochet(player, weapon) && sys.GetConfig().ricochetShowPreview {
-            sys.EnableNativeRicochetPreview(player, weapon);
+        if IsDefined(sys) {
+            if sys.CanUseRicochet(player, weapon) && sys.GetConfig().ricochetShowPreview {
+                sys.EnableNativeRicochetPreview(player, weapon);
+            }
+            if sys.IsKnifeWeapon(weapon) {
+                sys.StartRangefinder(player);
+            }
         }
     }
 }
@@ -2112,8 +2642,122 @@ public func OnCommonExit(stateContext: ref<StateContext>, scriptInterface: ref<S
     let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(scriptInterface.GetGame());
     if IsDefined(sys) {
         sys.DisableNativeRicochetPreview(player, weapon);
+        sys.ClearAimAntiDodge();
+        sys.StopRangefinder();
     }
     wrappedMethod(stateContext, scriptInterface);
+}
+
+// ============================================================================
+// 7C. Анти-уворот боссов и врагов от «Полуоборота» и «Безоборотки+» (-80% по умолчанию)
+// ============================================================================
+
+@wrapMethod(MeleeThrowAttackEvents)
+public func OnEnter(stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
+    let player = scriptInterface.executionOwner as PlayerPuppet;
+    let weapon: ref<WeaponObject> = MeleeTransition.GetWeaponObject(scriptInterface);
+    if IsDefined(player) && IsDefined(weapon) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(scriptInterface.GetGame());
+        if IsDefined(sys) && sys.IsKnifeWeapon(weapon) {
+            sys.BeginThrowAntiDodge(scriptInterface.GetGame(), sys.GetActiveStyle(player, weapon));
+        }
+    }
+    wrappedMethod(stateContext, scriptInterface);
+}
+
+@wrapMethod(NPCPuppet)
+protected cb func OnMelee(value: Int32) -> Bool {
+    let player: ref<PlayerPuppet> = GetPlayer(this.GetGame());
+    if IsDefined(player) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+        if IsDefined(sys) {
+            if value == EnumInt(gamePSMMeleeWeapon.Targeting) {
+                if sys.IsActiveAntiDodgeAim(player) && sys.RollAimAntiDodge(this.GetGame(), this.GetEntityID()) {
+                    // Подавляем стимул AimingAt, чтобы босс/Керензиков не начинал уворот заранее при прицеливании
+                    return true;
+                }
+            } else if value != EnumInt(gamePSMMeleeWeapon.ChargedHold) {
+                sys.ClearAimAntiDodge();
+            }
+        }
+    }
+    return wrappedMethod(value);
+}
+
+@wrapMethod(StimBroadcasterComponent)
+public func TriggerSingleBroadcast(contextOwner: wref<GameObject>, gdStimType: gamedataStimType, opt radius: Float, opt investigateData: stimInvestigateData, opt propagationChange: Bool) -> Void {
+    if Equals(gdStimType, gamedataStimType.MeleeAttack) && propagationChange && IsDefined(contextOwner as PlayerPuppet) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(contextOwner.GetGame());
+        if IsDefined(sys) && sys.ShouldSuppressEnemyDodgeNow(contextOwner.GetGame()) {
+            // Подавляем предупреждающий стимул броска, запускающий уворот боссов/Керензикова
+            return;
+        }
+    }
+    wrappedMethod(contextOwner, gdStimType, radius, investigateData, propagationChange);
+}
+
+@wrapMethod(AIHumanComponent)
+public func TryBulletDodgeOpportunity() -> Bool {
+    let owner = this.GetEntity() as ScriptedPuppet;
+    if IsDefined(owner) && !owner.IsPlayer() {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(owner.GetGame());
+        if IsDefined(sys) && sys.ShouldSuppressEnemyDodgeNow(owner.GetGame()) {
+            return false;
+        }
+    }
+    return wrappedMethod();
+}
+
+@wrapMethod(SimpleShouldEvadeCondition)
+protected func Check(context: ScriptExecutionContext) -> AIbehaviorConditionOutcomes {
+    let owner: ref<GameObject> = ScriptExecutionContext.GetOwner(context);
+    if IsDefined(owner) && !owner.IsPlayer() {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(owner.GetGame());
+        if IsDefined(sys) && sys.ShouldSuppressEnemyDodgeNow(owner.GetGame()) {
+            return Cast<AIbehaviorConditionOutcomes>(false);
+        }
+    }
+    return wrappedMethod(context);
+}
+
+@wrapMethod(AICondition)
+public static func Check(const context: ScriptExecutionContext, condition: wref<AIDodgeCountCond_Record>) -> Bool {
+    let owner: ref<GameObject> = ScriptExecutionContext.GetOwner(context);
+    if IsDefined(owner) && !owner.IsPlayer() && IsDefined(condition) && condition.MaxDodgeCount() >= 0 {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(owner.GetGame());
+        if IsDefined(sys) && sys.ShouldSuppressEnemyDodgeNow(owner.GetGame()) {
+            return condition.Invert() ? true : false;
+        }
+    }
+    return wrappedMethod(context, condition);
+}
+
+@wrapMethod(DamageSystem)
+private func ProcessDodge(hitEvent: ref<gameHitEvent>) -> Void {
+    if IsDefined(hitEvent) && IsDefined(hitEvent.target) && !hitEvent.target.IsPlayer()
+        && IsDefined(hitEvent.attackData) && AttackData.IsThrown(hitEvent.attackData.GetAttackType())
+        && IsDefined(hitEvent.attackData.GetInstigator() as PlayerPuppet)
+    {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(hitEvent.target.GetGame());
+        if IsDefined(sys) && sys.IsHitAntiDodgeSuppressed(hitEvent) {
+            return;
+        }
+    }
+    wrappedMethod(hitEvent);
+}
+
+@wrapMethod(DamageSystem)
+private func ProcessEvasion(hitEvent: ref<gameHitEvent>) -> Void {
+    if IsDefined(hitEvent) && IsDefined(hitEvent.target) && !hitEvent.target.IsPlayer()
+        && IsDefined(hitEvent.attackData) && AttackData.IsThrown(hitEvent.attackData.GetAttackType())
+        && IsDefined(hitEvent.attackData.GetInstigator() as PlayerPuppet)
+    {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(hitEvent.target.GetGame());
+        if IsDefined(sys) && sys.IsHitAntiDodgeSuppressed(hitEvent) {
+            return;
+        }
+    }
+    wrappedMethod(hitEvent);
 }
 
 // ============================================================================
@@ -2280,6 +2924,12 @@ public let m_ttDespawnScheduled: Bool;
 public let m_ttDespawnDelayID: DelayID;
 
 @addField(MeleeProjectile)
+public let m_ttAntiDodgeSuppress: Bool;
+
+@addField(MeleeProjectile)
+public let m_ttHalfSpinMomentum: Bool;
+
+@addField(MeleeProjectile)
 private let m_ttMeshSnapshots: array<ref<TTMeshSnapshot>>;
 
 public class TTDelayedDespawnCallback extends DelayCallback {
@@ -2412,6 +3062,10 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
     // Инициализируем начальное направление полёта из камеры (нужно для расчёта угла рикошета даже на короткой дистанции!)
     let ownerPlayer = this.m_user as PlayerPuppet;
     if IsDefined(ownerPlayer) {
+        let sysAntiDodge: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+        if IsDefined(sysAntiDodge) {
+            this.m_ttAntiDodgeSuppress = sysAntiDodge.BeginThrowAntiDodge(this.GetGame(), this.m_ttStyle);
+        }
         let cam: ref<FPPCameraComponent> = ownerPlayer.GetFPPCameraComponent();
         if IsDefined(cam) {
             this.m_ttLastMoveDir = Vector4.Normalize(Matrix.GetDirectionVector(cam.GetLocalToWorld()));
@@ -2475,6 +3129,8 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
     this.m_ttWitnessScheduled = false;
     this.m_ttLongRangeScheduled = false;
     this.m_ttSpentStamina = 0.0;
+    this.m_ttAntiDodgeSuppress = false;
+    this.m_ttHalfSpinMomentum = false;
     this.m_ttLaunchToken += 1;
     if this.m_ttDespawnScheduled {
         GameInstance.GetDelaySystem(this.GetGame()).CancelCallback(this.m_ttDespawnDelayID);
@@ -2495,7 +3151,10 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
             if sys.IsKnifeWeapon(weapon) {
                 // Стили метания применяются строго только к ножам (Wea_Knife)
                 this.m_ttStyle = sys.GetActiveStyle(player, weapon);
-                this.m_ttHalfSpinMaxDist = sys.GetHalfSpinMaxDist(this.m_ttTier);
+                this.m_ttHalfSpinMomentum = Equals(this.m_ttStyle, EThrowingStyle.HalfSpin)
+                    && sys.GetConfig().halfSpinDashBonusDist > 0.05
+                    && sys.IsPlayerDashingOrSliding(player);
+                this.m_ttHalfSpinMaxDist = sys.GetEffectiveHalfSpinMaxDist(player, this.m_ttTier);
                 this.m_ttCanRicochet = sys.CanUseRicochet(player, weapon);
 
                 if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
@@ -2531,13 +3190,17 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
 @wrapMethod(MeleeProjectile)
 protected func ExecuteParabolicLaunch(eventData: ref<gameprojectileShootEvent>) -> Void {
     let isLongStyle: Bool = Equals(this.m_ttStyle, EThrowingStyle.Rotational) || Equals(this.m_ttStyle, EThrowingStyle.ExtendedNoSpin);
-    if isLongStyle || this.m_ttCanRicochet {
+    let isMomentumHalfSpin: Bool = Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) && this.m_ttHalfSpinMomentum;
+    if isLongStyle || this.m_ttCanRicochet || isMomentumHalfSpin {
         let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
         let rangeMult: Float = 1.0;
         if isLongStyle && IsDefined(sys) {
             rangeMult = Equals(this.m_ttStyle, EThrowingStyle.Rotational)
                 ? sys.GetRotationalRangeMult(this.m_ttTier)
                 : sys.GetNoSpinRangeMult(this.m_ttTier);
+        } else if isMomentumHalfSpin {
+            // Импульс броска в Рывке/подкате: нож летит энергичнее (~1.18x скорости)
+            rangeMult = 1.38;
         }
         let velMult: Float = SqrtF(rangeMult);
         let gravMult: Float = 1.0 / rangeMult;
@@ -2831,6 +3494,9 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
             if npc.IsBoss() || npc.IsCharacterCyberpsycho() {
                 wrappedMethod(hitEvent);
                 hitEvent.attackComputed.MultAttackValue(bossMult);
+                if !hitEvent.projectionPipeline && IsDefined(sys) && IsDefined(instPlayer) {
+                    sys.PlayHalfSpinImpactFeedback(instPlayer);
+                }
                 return;
             }
 
@@ -2849,6 +3515,9 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                         hitEvent.attackComputed.SetAttackValue(halfHp, gamedataDamageType.Physical);
                     }
                 }
+                if !hitEvent.projectionPipeline && IsDefined(sys) && IsDefined(instPlayer) {
+                    sys.PlayHalfSpinImpactFeedback(instPlayer);
+                }
                 return;
             }
 
@@ -2861,6 +3530,9 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 let killDmg: Float = maxHpKill > 1.0 ? (maxHpKill * 3.0) : 999999.0;
                 if hitEvent.attackComputed.GetTotalAttackValue(gamedataStatPoolType.Health) < killDmg {
                     hitEvent.attackComputed.SetAttackValue(killDmg, gamedataDamageType.Physical);
+                }
+                if !hitEvent.projectionPipeline && IsDefined(sys) && IsDefined(instPlayer) {
+                    sys.PlayHalfSpinImpactFeedback(instPlayer);
                 }
             }
             return;
@@ -2895,6 +3567,10 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 hitEvent.attackData.RemoveFlag(hitFlag.CriticalHit);
                 hitEvent.attackComputed.SetAttackValue(1.0, gamedataDamageType.Physical);
                 wrappedMethod(hitEvent);
+
+                if IsDefined(sys) {
+                    sys.PlayButtHitFeedback(npc, instPlayer);
+                }
 
                 let blindID: TweakDBID = t"BaseStatusEffect.Blind";
                 let crippleID: TweakDBID = IsDefined(sys) ? sys.GetLocomotionMalfunctionID() : t"BaseStatusEffect.CrippledLegLeft";
