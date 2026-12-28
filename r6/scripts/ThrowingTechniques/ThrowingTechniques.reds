@@ -1706,12 +1706,16 @@ public class TTLongRangeAlertHelper {
         NPCStatesComponent.AlertPuppet(npc);
     }
 
-    // Команда осмотра/поворота к точке интереса
+    // Команда осмотра/поворота к точке интереса (плавно, без обрыва анимации удара и workspot-телепорта!)
     public static func SendInvestigateCommand(npc: ref<NPCPuppet>, destPos: Vector4, facePos: Vector4, stopDist: Float, runToPoint: Bool) -> Void {
         if !IsDefined(npc) || npc.IsDead() || ScriptedPuppet.IsDefeated(npc) {
             return;
         }
         if Equals(npc.GetHighLevelStateFromBlackboard(), gamedataNPCHighLevelState.Combat) {
+            return;
+        }
+        // Не прерываем сидящего/опирающегося в workspot NPC жёсткой командой MoveTo, чтобы избежать рывка/телепорта
+        if GameInstance.GetWorkspotSystem(npc.GetGame()).IsActorInWorkspot(npc) {
             return;
         }
         let aiComp: ref<AIHumanComponent> = npc.GetAIControllerComponent();
@@ -1731,11 +1735,15 @@ public class TTLongRangeAlertHelper {
         let cmd = new AIMoveToCommand();
         cmd.movementTarget = destSpec;
         cmd.facingTarget = faceSpec;
+        cmd.rotateEntityTowardsFacingTarget = true;
         cmd.ignoreNavigation = false;
+        cmd.useStart = true;
+        cmd.useStop = true;
         cmd.desiredDistanceFromTarget = stopDist;
         cmd.movementType = runToPoint ? moveMovementType.Run : moveMovementType.Walk;
         cmd.finishWhenDestinationReached = true;
         cmd.removeAfterCombat = true;
+        cmd.ignoreInCombat = true;
         aiComp.SendCommand(cmd);
     }
 
@@ -1839,19 +1847,8 @@ public class TTLongRangeAlertHelper {
             npcSense.SetDetectionMultiplier(player.GetEntityID(), 3.0);
         }
 
-        // Раненый враг бежит/выдвигается прямо в сторону точки броска (напарники в первые 5 с НЕ уведомляются!)
-        if allowMove {
-            let npcPos: Vector4 = npc.GetWorldPosition();
-            let toThrow: Vector4 = throwPos - npcPos;
-            toThrow.Z = 0.0;
-            let stepPos: Vector4 = npcPos;
-            let flatDist: Float = Vector4.Length(toThrow);
-            if flatDist > 1.5 {
-                let advance: Float = MinF(flatDist - 1.5, 16.0);
-                stepPos = npcPos + Vector4.Normalize(toThrow) * advance;
-            }
-            TTLongRangeAlertHelper.SendInvestigateCommand(npc, stepPos, throwPos, 1.5, true);
-        }
+        // Раненый враг уже получил ForceAlertState + ProjectileDistraction + SoundDistraction на throwPos:
+        // родной ИИ сам естественно поворачивается и ищет точку броска без принудительного AIMoveToCommand (что исключает телепорт вперёд!).
 
         // Запускаем 5-секундный таймер общей тревоги (если враг не будет убит за это время — поднимет всех!)
         if graceSec > 0.05 && !npc.m_ttEscalateScheduled {
