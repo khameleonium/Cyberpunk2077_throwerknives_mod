@@ -776,13 +776,16 @@ public class ThrowingTechSystem extends ScriptableSystem {
             }
             let ts: ref<TargetingSystem> = GameInstance.GetTargetingSystem(game);
             if IsDefined(ts) {
-                let lookObj: ref<GameObject> = ts.GetLookAtObject(player, false, false);
-                if IsDefined(lookObj) && lookObj.IsNPC() {
-                    dist = Vector4.Distance(origin, lookObj.GetWorldPosition());
+                // Берём точную 3D-точку поверхности под прицелом (голова/грудь врага или стена),
+                // а не координаты ног NPC — так дистанция 1-в-1 совпадает с реальной точкой попадания ножа!
+                let lookPos: Vector4 = ts.GetLookAtPosition(player, true, false);
+                if !Vector4.IsZero(lookPos) {
+                    dist = Vector4.Distance(origin, lookPos);
                 } else {
-                    let lookPos: Vector4 = ts.GetLookAtPosition(player, true, false);
-                    if !Vector4.IsZero(lookPos) {
-                        dist = Vector4.Distance(origin, lookPos);
+                    let lookObj: ref<GameObject> = ts.GetLookAtObject(player, false, false);
+                    if IsDefined(lookObj) && lookObj.IsNPC() {
+                        let chestPos: Vector4 = lookObj.GetWorldPosition() + new Vector4(0.0, 0.0, 1.35, 0.0);
+                        dist = Vector4.Distance(origin, chestPos);
                     }
                 }
             }
@@ -2806,15 +2809,15 @@ protected func EvaluateCollision(defaultOnCollisionAction: gameprojectileOnColli
             }
         }
 
-        // 2) Отскок рукоятью во «Вращательном» и у топоров
+        // 2) Отскок рукоятью во «Вращательном» и у «Иммерсивного топора» (работает и по NPC, и по стенам/препятствиям!)
         if Equals(this.m_ttMelee.m_ttStyle, EThrowingStyle.Rotational) || this.m_ttMelee.m_ttIsAxeRule {
-            let npc = params.target as NPCPuppet;
-            if IsDefined(npc) {
+            if this.m_ttMelee.m_ttButtHit && params.numBounces >= 1u {
+                return gameprojectileOnCollisionAction.StopAndStick;
+            }
+            if !params.isWaterSurface && !params.isPiercableSurface {
                 if !this.m_ttMelee.m_ttButtRollDone {
                     this.m_ttMelee.m_ttButtRollDone = true;
-                    let hitDist: Float = this.m_ttMelee.m_ttTraveledDist > 0.2
-                        ? this.m_ttMelee.m_ttTraveledDist
-                        : Vector4.Distance(this.m_ttMelee.m_ttLaunchPos, params.position);
+                    let hitDist: Float = this.m_ttMelee.TT_GetExactHitDist(params.position);
                     let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.m_ttMelee.GetGame());
                     if IsDefined(sys) {
                         this.m_ttMelee.m_ttButtHit = sys.RollRotationalButtHit(hitDist, this.m_ttMelee.m_ttTier);
@@ -2824,8 +2827,6 @@ protected func EvaluateCollision(defaultOnCollisionAction: gameprojectileOnColli
                     this.m_ttMelee.TT_ConfigureButtBounceEnergy();
                     return gameprojectileOnCollisionAction.Bounce;
                 }
-            } else if this.m_ttMelee.m_ttButtHit && params.numBounces >= 1u {
-                return gameprojectileOnCollisionAction.StopAndStick;
             }
         }
     }
@@ -2850,6 +2851,21 @@ public let m_ttHalfSpinMaxDist: Float;
 
 @addField(MeleeProjectile)
 public let m_ttLaunchPos: Vector4;
+
+@addField(MeleeProjectile)
+public let m_ttEyeOrigin: Vector4;
+
+@addMethod(MeleeProjectile)
+public func TT_GetExactHitDist(hitPos: Vector4) -> Float {
+    let origin: Vector4 = !Vector4.IsZero(this.m_ttEyeOrigin) ? this.m_ttEyeOrigin : this.m_ttLaunchPos;
+    if !Vector4.IsZero(origin) && !Vector4.IsZero(hitPos) {
+        if this.m_ttRicochetCount > 0 && !Vector4.IsZero(this.m_ttRicochetPos) {
+            return Vector4.Distance(origin, this.m_ttRicochetPos) + Vector4.Distance(this.m_ttRicochetPos, hitPos);
+        }
+        return Vector4.Distance(origin, hitPos);
+    }
+    return this.m_ttTraveledDist;
+}
 
 @addField(MeleeProjectile)
 public let m_ttFirstTickPos: Vector4;
@@ -3039,6 +3055,7 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
     }
     this.m_ttLaunchInitialized = true;
     this.m_ttLaunchPos = eventData.startPoint;
+    this.m_ttEyeOrigin = eventData.startPoint;
     this.m_ttFirstTickPos = new Vector4(0.0, 0.0, 0.0, 0.0);
     this.m_ttLastPos = new Vector4(0.0, 0.0, 0.0, 0.0);
     this.m_ttTraveledDist = 0.0;
@@ -3069,7 +3086,9 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
         }
         let cam: ref<FPPCameraComponent> = ownerPlayer.GetFPPCameraComponent();
         if IsDefined(cam) {
-            this.m_ttLastMoveDir = Vector4.Normalize(Matrix.GetDirectionVector(cam.GetLocalToWorld()));
+            let camMat: Matrix = cam.GetLocalToWorld();
+            this.m_ttEyeOrigin = Matrix.GetTranslation(camMat);
+            this.m_ttLastMoveDir = Vector4.Normalize(Matrix.GetDirectionVector(camMat));
         }
     }
 
@@ -3082,9 +3101,9 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
             let ts: ref<TargetingSystem> = GameInstance.GetTargetingSystem(this.GetGame());
             let targetDist: Float = 99.0;
             if IsDefined(ts) {
-                let lookObj: ref<GameObject> = ts.GetLookAtObject(player, false, false);
-                if IsDefined(lookObj) && lookObj.IsNPC() {
-                    targetDist = Vector4.Distance(this.m_ttLaunchPos, lookObj.GetWorldPosition());
+                let lookPos: Vector4 = ts.GetLookAtPosition(player, true, false);
+                if !Vector4.IsZero(lookPos) {
+                    targetDist = Vector4.Distance(this.m_ttEyeOrigin, lookPos);
                 } else {
                     let q: TargetSearchQuery = TSQ_NPC();
                     q.testedSet = TargetingSet.Visible;
@@ -3093,12 +3112,7 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
                     let angOut: EulerAngles;
                     let closeNpc: ref<GameObject> = ts.GetObjectClosestToCrosshair(player, angOut, q);
                     if IsDefined(closeNpc) && closeNpc.IsNPC() && (angOut.Yaw * angOut.Yaw + angOut.Pitch * angOut.Pitch) <= 100.0 {
-                        targetDist = Vector4.Distance(this.m_ttLaunchPos, closeNpc.GetWorldPosition());
-                    } else {
-                        let lookPos: Vector4 = ts.GetLookAtPosition(player, true, false);
-                        if !Vector4.IsZero(lookPos) {
-                            targetDist = Vector4.Distance(this.m_ttLaunchPos, lookPos);
-                        }
+                        targetDist = Vector4.Distance(this.m_ttEyeOrigin, closeNpc.GetWorldPosition() + new Vector4(0.0, 0.0, 1.35, 0.0));
                     }
                 }
             }
@@ -3463,10 +3477,11 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
         if !Vector4.IsZero(proj.m_ttLaunchPos) {
             launchOrigin = proj.m_ttLaunchPos;
         }
-        if proj.m_ttTraveledDist > 0.2 {
+        let exactDist: Float = proj.TT_GetExactHitDist(hitEvent.hitPosition);
+        if exactDist > 0.1 {
+            hitDist = exactDist;
+        } else if proj.m_ttTraveledDist > 0.2 {
             hitDist = proj.m_ttTraveledDist;
-        } else if !Vector4.IsZero(proj.m_ttLaunchPos) && !Vector4.IsZero(hitEvent.hitPosition) {
-            hitDist = Vector4.Distance(proj.m_ttLaunchPos, hitEvent.hitPosition);
         }
     } else if isThrownAtk && IsDefined(instPlayer) && IsDefined(weapon) && IsDefined(sys) {
         activeTier = sys.GetCoolTier(instPlayer);
