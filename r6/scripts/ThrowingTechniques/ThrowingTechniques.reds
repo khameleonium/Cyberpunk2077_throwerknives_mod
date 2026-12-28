@@ -54,6 +54,12 @@ public class ThrowingTechConfig {
     public let scaleWithCool: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.displayName", "Переключение стиля двойным нажатием прицела")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): стиль можно переключать и в колесе выбора оружия (Alt / LB / L1), и в бою быстрым двойным нажатием прицела (ПКМ / L2). ВЫКЛ: переключение работает ТОЛЬКО через колесо выбора оружия — исключает случайные переключения при прицеливании в бою. В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!")
+    public let enableDoubleTapAimSwitch: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Индикатор на экране")
     @runtimeProperty("ModSettings.displayName", "Показывать стиль над иконкой ножа")
     @runtimeProperty("ModSettings.description", "Отображает в правом нижнем углу над иконкой ножа стиль текущей ячейки и ваш ранг Хладнокровия.")
@@ -1867,7 +1873,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
         if ListenerAction.IsButtonJustPressed(action) {
             let weapon: ref<WeaponObject> = ScriptedPuppet.GetActiveWeapon(this);
             let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
-            if IsDefined(sys) && sys.IsKnifeWeapon(weapon) {
+            if IsDefined(sys) && sys.GetConfig().enableDoubleTapAimSwitch && sys.IsKnifeWeapon(weapon) {
                 let now: Float = EngineTime.ToFloat(GameInstance.GetSimTime(this.GetGame()));
                 let delta: Float = now - this.m_ttLastAimTapTime;
                 if delta > 0.04 && delta <= 0.38 {
