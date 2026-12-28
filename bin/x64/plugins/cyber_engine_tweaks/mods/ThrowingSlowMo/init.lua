@@ -1,14 +1,49 @@
 -- ThrowingSlowMo: плавное замедление времени при прицеливании метательным оружием
 -- Автор: Илья Ульянов (khameleonium)
+-- Поддерживает раздельные проценты замедления: стоя (35%), в прыжке (50%), в подкате/рывке (70%).
+-- Полностью уступает приоритет нативным замедлениям игры (Сандевистан, Керензиков, Синаптический ускоритель и др.).
 
 local MOD_NAME = "ThrowingSlowMo"
 local REASON = nil
 local OTHER_DILATION_KEYS = nil
 local MELEE_TARGETING = 9 -- gamePSMMeleeWeapon.Targeting
 
+-- Состояния передвижения из gamePSMDetailedLocomotionStates и gamePSMLocomotionStates
+local DET_DASH_SLIDE = {
+    [5]  = true, -- Slide
+    [6]  = true, -- SlideFall
+    [7]  = true, -- Dodge / Dash
+    [22] = true, -- DodgeAir / AirDash
+}
+
+local DET_JUMP_AIR = {
+    [13] = true, -- LadderJump
+    [14] = true, -- Fall
+    [15] = true, -- AirThrusters
+    [16] = true, -- AirHover
+    [17] = true, -- SuperheroFall
+    [18] = true, -- Jump
+    [19] = true, -- DoubleJump
+    [20] = true, -- ChargeJump
+    [21] = true, -- HoverJump
+}
+
+local LOCO_DASH_SLIDE = {
+    [6]  = true, -- Dodge / Dash
+    [7]  = true, -- DodgeAir / AirDash
+    [9]  = true, -- Slide
+    [10] = true, -- SlideFall
+    [12] = true, -- CrouchDodge
+}
+
+local LOCO_KEREZNIKOV = 3 -- gamePSMLocomotionStates.Kereznikov
+local LOCO_JUMP = 4       -- gamePSMLocomotionStates.Jump
+
 local defaults = {
     enabled = true,
-    maxSlowdownPercent = 35,
+    standSlowdownPercent = 35,
+    jumpSlowdownPercent = 50,
+    dashSlideSlowdownPercent = 70,
     rampInMs = 1000,
     rampOutMs = 1000,
     respectOtherSlowMo = true,
@@ -16,15 +51,19 @@ local defaults = {
 
 local settings = {
     enabled = defaults.enabled,
-    maxSlowdownPercent = defaults.maxSlowdownPercent,
+    standSlowdownPercent = defaults.standSlowdownPercent,
+    jumpSlowdownPercent = defaults.jumpSlowdownPercent,
+    dashSlideSlowdownPercent = defaults.dashSlideSlowdownPercent,
     rampInMs = defaults.rampInMs,
     rampOutMs = defaults.rampOutMs,
     respectOtherSlowMo = defaults.respectOtherSlowMo,
 }
 
 local progress = 0.0
+local currentPercent = defaults.standSlowdownPercent
 local isApplied = false
 local lastDilation = 1.0
+local otherSlowMoYieldUntil = 0.0
 local isOverlayOpen = false
 local psmDefs = nil
 local uiDefs = nil
@@ -44,6 +83,10 @@ local function loadSettings()
 
     local ok, saved = pcall(json.decode, content)
     if ok and type(saved) == "table" then
+        -- Миграция со старого ключа maxSlowdownPercent
+        if saved.standSlowdownPercent == nil and saved.maxSlowdownPercent ~= nil then
+            settings.standSlowdownPercent = saved.maxSlowdownPercent
+        end
         for k, _ in pairs(settings) do
             if saved[k] ~= nil then
                 settings[k] = saved[k]
@@ -71,13 +114,29 @@ local function clearDilation(timeSystem)
     progress = 0.0
 end
 
-local function isOtherTimeDilationActive(timeSystem)
+local function isOtherTimeDilationActive(timeSystem, player)
     if not timeSystem then return false end
+    if os.clock() < otherSlowMoYieldUntil then
+        return true
+    end
     for i = 1, #OTHER_DILATION_KEYS do
         if timeSystem:IsTimeDilationActive(OTHER_DILATION_KEYS[i]) then
             return true
         end
     end
+    -- Проверяем также Blackboard: активный Сандевистан/Фоторежим или состояние Керензикова
+    if player and IsDefined(player) and psmDefs then
+        local bb = Game.GetBlackboardSystem():GetLocalInstanced(player:GetEntityID(), psmDefs)
+        if bb then
+            if bb:GetInt(psmDefs.TimeDilation) ~= 0 then
+                return true
+            end
+            if bb:GetInt(psmDefs.Locomotion) == LOCO_KEREZNIKOV then
+                return true
+            end
+        end
+    end
+    -- Если наш мод сейчас НЕ активен, а в движке уже идёт любое другое замедление — уступаем
     if not isApplied and timeSystem:IsTimeDilationActive() then
         return true
     end
@@ -118,33 +177,52 @@ local function isGamePausedOrMenu(timeSystem)
     return false
 end
 
-local function isAimingThrowable(player)
+-- Возвращает (isAiming, targetSlowdownPercent) с учётом стойки: стоя / прыжок / подкат-рывок
+local function getAimingAndTargetPercent(player)
     if not player or not IsDefined(player) or player:IsDead() then
-        return false
+        return false, settings.standSlowdownPercent
     end
 
     local ts = Game.GetTransactionSystem()
-    if not ts then return false end
+    if not ts then return false, settings.standSlowdownPercent end
 
     local weapon = ts:GetItemInSlot(player, weaponRightSlot)
     if not weapon or not IsDefined(weapon) then
-        return false
+        return false, settings.standSlowdownPercent
     end
 
     local okThrow, throwable = pcall(function() return weapon:IsThrowable() end)
     if not okThrow or not throwable then
-        return false
+        return false, settings.standSlowdownPercent
     end
 
     local bb = Game.GetBlackboardSystem():GetLocalInstanced(player:GetEntityID(), psmDefs)
-    if not bb then return false end
+    if not bb then return false, settings.standSlowdownPercent end
 
     if bb:GetBool(psmDefs.MountedToVehicle) then
-        return false
+        return false, settings.standSlowdownPercent
     end
 
     local meleeState = bb:GetInt(psmDefs.MeleeWeapon)
-    return meleeState == MELEE_TARGETING
+    if meleeState ~= MELEE_TARGETING then
+        return false, settings.standSlowdownPercent
+    end
+
+    local locoDet = bb:GetInt(psmDefs.LocomotionDetailed)
+    local loco = bb:GetInt(psmDefs.Locomotion)
+
+    -- Приоритет 1: Подкат или рывок (включая воздушный рывок / AirDash)
+    if DET_DASH_SLIDE[locoDet] or LOCO_DASH_SLIDE[loco] then
+        return true, settings.dashSlideSlowdownPercent
+    end
+
+    -- Приоритет 2: Прыжок / в воздухе
+    if DET_JUMP_AIR[locoDet] or loco == LOCO_JUMP then
+        return true, settings.jumpSlowdownPercent
+    end
+
+    -- Приоритет 3: Обычное прицеливание (стоя / ходьба / присед / бег)
+    return true, settings.standSlowdownPercent
 end
 
 local function setupMenu()
@@ -177,15 +255,45 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Макс. замедление (%)",
-        "Максимальная степень замедления времени (0% — обычная скорость, 30% — время течёт на 30% медленнее, 100% — почти полная остановка).",
+        "Обычное прицеливание стоя (%)",
+        "Степень замедления при обычном прицеливании на земле (стоя, при ходьбе, в приседе). По умолчанию: 35%.",
         0,
         100,
         1,
-        settings.maxSlowdownPercent,
-        defaults.maxSlowdownPercent,
+        settings.standSlowdownPercent,
+        defaults.standSlowdownPercent,
         function(value)
-            settings.maxSlowdownPercent = value
+            settings.standSlowdownPercent = value
+            saveSettings()
+        end
+    )
+
+    nativeSettings.addRangeInt(
+        "/ThrowingSlowMo/main",
+        "Прицеливание в прыжке (%)",
+        "Степень замедления при прицеливании ножом/топором в прыжке или в воздухе (двойной прыжок, падение). По умолчанию: 50%.",
+        0,
+        100,
+        1,
+        settings.jumpSlowdownPercent,
+        defaults.jumpSlowdownPercent,
+        function(value)
+            settings.jumpSlowdownPercent = value
+            saveSettings()
+        end
+    )
+
+    nativeSettings.addRangeInt(
+        "/ThrowingSlowMo/main",
+        "Прицеливание в подкате или рывке (%)",
+        "Степень замедления при прицеливании во время подката, рывка (Dash) или воздушного рывка (Air Dash). По умолчанию: 70%.",
+        0,
+        100,
+        1,
+        settings.dashSlideSlowdownPercent,
+        defaults.dashSlideSlowdownPercent,
+        function(value)
+            settings.dashSlideSlowdownPercent = value
             saveSettings()
         end
     )
@@ -193,7 +301,7 @@ local function setupMenu()
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
         "Плавность нарастания (мс)",
-        "За сколько миллисекунд замедление плавно доходит от 0% до максимума во время прицеливания.",
+        "За сколько миллисекунд замедление плавно доходит от 0% до целевого значения при начале прицеливания.",
         0,
         3000,
         50,
@@ -222,8 +330,8 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/ThrowingSlowMo/main",
-        "Не перебивать Сандевистан / Керензиков",
-        "Если уже активно другое замедление времени (Сандевистан, Керензиков, сканер, фоторежим), мод уступает ему приоритет.",
+        "Не мешать игровым замедлениям",
+        "ВКЛ (рекомендуется): если активно или запускается любое замедление самой игры (Сандевистан, Керензиков, Синаптический ускоритель, перки, сканер, Kill-Cam), наш мод мгновенно уступает приоритет и не блокирует нативные способности.",
         settings.respectOtherSlowMo,
         defaults.respectOtherSlowMo,
         function(state)
@@ -236,13 +344,17 @@ end
 registerForEvent("onInit", function()
     REASON = CName.new("ThrowingSlowMo")
     OTHER_DILATION_KEYS = {
+        CName.new("timeDilation"),
         CName.new("sandevistan"),
         CName.new("sandevistanVersusSandevistan"),
         CName.new("kereznikov"),
+        CName.new("kerenzikov"),
         CName.new("focusMode"),
         CName.new("focusedStatePerkDilation"),
+        CName.new("deflect"),
         CName.new("photomode"),
         CName.new("minigame"),
+        CName.new("synapticAccelerator"),
         CName.new("KnifeKillCam"),
     }
     weaponRightSlot = TweakDBID.new("AttachmentSlots.WeaponRight")
@@ -253,8 +365,30 @@ registerForEvent("onInit", function()
     loadSettings()
     saveSettings()
     setupMenu()
+    currentPercent = settings.standSlowdownPercent
 
-    print(MOD_NAME .. ": initialized (slowdown=" .. tostring(settings.maxSlowdownPercent) .. "%, rampIn=" .. tostring(settings.rampInMs) .. "ms, rampOut=" .. tostring(settings.rampOutMs) .. "ms)")
+    -- КРИТИЧНО для 100% совместимости с Керензиковым, Синаптическим ускорителем и др.:
+    -- ванильный TimeDilationHelper отказывается запускаться, если IsTimeDilationActive() == true.
+    -- Поэтому при любом запросе игрового замедления мы мгновенно снимаем наше ThrowingSlowMo ДО запуска ванили!
+    Override("TimeDilationHelper", "SetTimeDilationWithProfile", function(requester, profileName, enable, allowMultiple, wrapped)
+        if enable and settings.respectOtherSlowMo and isApplied then
+            clearDilation(Game.GetTimeSystem())
+            otherSlowMoYieldUntil = os.clock() + 0.15
+        end
+        return wrapped(requester, profileName, enable, allowMultiple)
+    end)
+
+    Override("TimeDilationHelper", "SetTimeDilation", function(requester, reason, timeDilation, duration, easeIn, easeOut, allowMultiple, listener, wrapped)
+        if settings.respectOtherSlowMo and isApplied and reason ~= REASON then
+            clearDilation(Game.GetTimeSystem())
+            otherSlowMoYieldUntil = os.clock() + 0.15
+        end
+        return wrapped(requester, reason, timeDilation, duration, easeIn, easeOut, allowMultiple, listener)
+    end)
+
+    print(string.format("%s: initialized (stand=%d%%, jump=%d%%, dashSlide=%d%%, rampIn=%dms, rampOut=%dms)",
+        MOD_NAME, settings.standSlowdownPercent, settings.jumpSlowdownPercent,
+        settings.dashSlideSlowdownPercent, settings.rampInMs, settings.rampOutMs))
 end)
 
 registerForEvent("onOverlayOpen", function()
@@ -286,14 +420,15 @@ registerForEvent("onUpdate", function(delta)
         return
     end
 
-    if not settings.enabled or settings.maxSlowdownPercent <= 0 then
+    if not settings.enabled then
         if isApplied or progress > 0.0 then
             clearDilation(timeSystem)
         end
         return
     end
 
-    if settings.respectOtherSlowMo and isOtherTimeDilationActive(timeSystem) then
+    local player = Game.GetPlayer()
+    if settings.respectOtherSlowMo and isOtherTimeDilationActive(timeSystem, player) then
         if isApplied or progress > 0.0 then
             clearDilation(timeSystem)
         end
@@ -301,14 +436,35 @@ registerForEvent("onUpdate", function(delta)
     end
 
     local dt = clamp(tonumber(delta) or 0.0, 0.0, 0.1)
-    local player = Game.GetPlayer()
-    local aiming = isAimingThrowable(player)
+    local aiming, targetPercent = getAimingAndTargetPercent(player)
 
     if aiming then
+        if progress <= 0.001 then
+            currentPercent = targetPercent
+        else
+            -- Плавный, но отзывчивый переход между режимами (стоя 35% <-> прыжок 50% <-> рывок/подкат 70%)
+            local blend = math.min(1.0, dt * 12.0)
+            currentPercent = currentPercent + (targetPercent - currentPercent) * blend
+        end
+
+        if targetPercent <= 0 and currentPercent <= 0.5 then
+            if isApplied or progress > 0.0 then
+                clearDilation(timeSystem)
+            end
+            return
+        end
+
         if settings.rampInMs <= 0 then
             progress = 1.0
         else
-            progress = math.min(1.0, progress + dt / (settings.rampInMs / 1000.0))
+            -- В коротком рывке/подкате или прыжке ускоряем нарастание, чтобы замедление успело раскрыться в полёте
+            local effectiveRampMs = settings.rampInMs
+            if targetPercent == settings.dashSlideSlowdownPercent and targetPercent > settings.standSlowdownPercent then
+                effectiveRampMs = math.min(effectiveRampMs, 220)
+            elseif targetPercent == settings.jumpSlowdownPercent and targetPercent > settings.standSlowdownPercent then
+                effectiveRampMs = math.min(effectiveRampMs, 350)
+            end
+            progress = math.min(1.0, progress + dt / (effectiveRampMs / 1000.0))
         end
     else
         if progress > 0.0 then
@@ -320,10 +476,10 @@ registerForEvent("onUpdate", function(delta)
         end
     end
 
-    if progress > 0.001 then
+    if progress > 0.001 and currentPercent > 0.1 then
         -- Плавная S-кривая (smoothstep) для мягкого входа и выхода
         local eased = progress * progress * (3.0 - 2.0 * progress)
-        local slowdown = (settings.maxSlowdownPercent / 100.0) * eased
+        local slowdown = (currentPercent / 100.0) * eased
         local dilation = math.max(0.02, 1.0 - slowdown)
 
         if not isApplied or math.abs(dilation - lastDilation) >= 0.002 then
