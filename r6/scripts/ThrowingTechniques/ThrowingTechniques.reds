@@ -61,8 +61,8 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.category", "Основные настройки")
     @runtimeProperty("ModSettings.category.order", "1")
     @runtimeProperty("ModSettings.displayName", "Переключение стиля двойным нажатием прицела")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): стиль можно переключать и в колесе выбора оружия (Alt / LB / L1), и в бою быстрым двойным нажатием прицела (ПКМ / L2). ВЫКЛ: переключение работает ТОЛЬКО через колесо выбора оружия — исключает случайные переключения при прицеливании в бою. В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!")
-    public let enableDoubleTapAimSwitch: Bool = true;
+    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): переключение работает ТОЛЬКО через колесо выбора оружия (Alt / LB / L1) — исключает случайные переключения при прицеливании в бою. ВКЛ: добавляет переключение в бою быстрым двойным нажатием прицела (ПКМ / L2). В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!")
+    public let enableDoubleTapAimSwitch: Bool = false;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")
@@ -82,11 +82,11 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.category", "Основные настройки")
     @runtimeProperty("ModSettings.category.order", "1")
     @runtimeProperty("ModSettings.displayName", "Время показа воткнутого ножа (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько реальных секунд модель ножа остаётся видимой после возврата в руку (не зависит от замедления времени, чтобы нож был виден весь крупный план Kill-Cam). Рекомендуется: 3.5 с.")
+    @runtimeProperty("ModSettings.description", "Сколько реальных секунд модель ножа остаётся видимой после возврата в руку (не зависит от замедления времени, чтобы нож был виден весь крупный план Kill-Cam). Рекомендуется: 5.0 с.")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.5")
     @runtimeProperty("ModSettings.max", "15.0")
-    public let knifeDespawnDelaySec: Float = 3.5;
+    public let knifeDespawnDelaySec: Float = 5.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "Основные настройки")

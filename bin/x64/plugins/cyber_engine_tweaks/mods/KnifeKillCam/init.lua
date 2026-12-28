@@ -15,6 +15,15 @@ local TARGET_ALL = 1
 local TARGET_STRONG = 2
 local TARGET_LETHAL = 3
 
+local ORBIT_AUTO = 1
+local ORBIT_LEFT_TO_RIGHT = 2
+local ORBIT_RIGHT_TO_LEFT = 3
+local ORBIT_OFF = 4
+
+local STYLE_SIDE_ORBIT = 1
+local STYLE_DYNAMIC_MIX = 2
+local STYLE_CLASSIC_CHASE = 3
+
 local defaults = {
     enabled = true,
     holdAimToKeep = true,
@@ -23,11 +32,19 @@ local defaults = {
     chancePercent = 100,
     targetFilter = TARGET_LETHAL,
     headshotOnly = false,
-    minDistance = 8,
+    minDistance = 9,
     stopDistance = 0.8,
     holdDuration = 2.2,
-    flightSlowdown = 50,
-    impactSlowdown = 75,
+    flightCameraStyle = STYLE_SIDE_ORBIT,
+    flightSideAngle = 45,
+    flightCamDistance = 0.55,
+    orbitMode = ORBIT_AUTO,
+    orbitDegrees = 120,
+    cinematicZoomDeg = 12,
+    dutchTiltDeg = 6,
+    impactPunch = true,
+    flightSlowdown = 90,
+    impactSlowdown = 80,
     returnMs = 250,
     fovRestoreMs = 1000,
     -- Типы оружия
@@ -47,7 +64,10 @@ for k, v in pairs(defaults) do settings[k] = v end
 local state = STATE_IDLE
 local activeProjectile = nil
 local activeTarget = nil
-local lastPlayerProjHash = nil
+local playerProjHashes = {}
+local lastEvaluatedProjHash = nil
+local lastEvaluatedProjTime = 0.0
+local launchStartPos = nil
 local isVirtualBullet = false
 local virtualStartPos = nil
 local virtualEndPos = nil
@@ -56,13 +76,22 @@ local virtualFlightDuration = 0.4
 local projHitConfirmed = false
 local projHitElapsed = 0.0
 local activeTargetKilled = false
-local lastProjectedLethal = nil
+local projectedDamageByTarget = {} -- реальный предпросмотр урона от движка (ProcessProjectionPipeline / FillInDamageBlackboard)
+local nameplateDefs = nil
+local forcedProjAttack = nil
 local pendingOnHitChecks = {} -- отложенная проверка реальной смерти через 0.06с после OnHit (когда HP уже списан!)
 
 local flightElapsed = 0.0
 local holdElapsed = 0.0
 local returnElapsed = 0.0
 local sideSign = 1.0
+local orbitSweepSign = -1.0
+local activeShotStyle = STYLE_SIDE_ORBIT
+local holdStartAzimuth = 0.0
+local holdDirFlat = nil
+local holdRightFlat = nil
+local holdBaseHeight = 0.08
+local flightStartDist = 10.0
 
 local lastProjPos = nil
 local lastVelDir = nil
@@ -247,6 +276,14 @@ local function lookAtQuat(fromPos, toPos)
     return quatNorm({ i = i, j = j, k = k, r = r })
 end
 
+-- Наклон горизонта («Голландский угол»): поворот вокруг локальной оси +Y (вперёд) камеры
+local function applyRollToQuat(q, rollRad)
+    if math.abs(rollRad) < 0.0005 then return q end
+    local half = rollRad * 0.5
+    local qRoll = { i = 0.0, j = math.sin(half), k = 0.0, r = math.cos(half) }
+    return quatMul(q, qRoll)
+end
+
 -- ---------- Настройки ----------
 
 local function loadSettings()
@@ -413,8 +450,13 @@ end
 local function setSlowMo(percent)
     local ts = Game.GetTimeSystem()
     if not ts or not REASON then return end
-    local dilation = math.max(0.05, 1.0 - (percent / 100.0))
-    if not isDilationApplied or math.abs(dilation - lastDilation) >= 0.005 then
+    -- Снимаем замедление прицеливания ThrowingSlowMo ДО включения Kill-Cam, чтобы движок не потерял наш slow-mo!
+    if ts:IsTimeDilationActive(CName.new("ThrowingSlowMo")) then
+        ts:UnsetTimeDilation(CName.new("ThrowingSlowMo"))
+    end
+    -- Разрешаем честное замедление вплоть до 98% (dilation = 0.02), чтобы отлично видеть полёт быстрого ножа (~45-50 м/с)!
+    local dilation = math.max(0.02, 1.0 - (percent / 100.0))
+    if not isDilationApplied or math.abs(dilation - lastDilation) >= 0.002 or not ts:IsTimeDilationActive(REASON) then
         ts:SetTimeDilation(REASON, dilation)
         isDilationApplied = true
         lastDilation = dilation
@@ -620,7 +662,179 @@ local function isValidTarget(target, allowAlreadyDead)
     return true
 end
 
-local function findThrowTarget(player, trackedTarget)
+local function entityHashKey(ent)
+    if not ent or not IsDefined(ent) then return nil end
+    local ok, h = pcall(function() return tostring(ent:GetEntityID().hash) end)
+    if ok and h and h ~= "" then return h end
+    return nil
+end
+
+local function getTargetPartsSafe(ts, player, q)
+    if not ts or not player or not q then return nil end
+    local ok1, r1, r2 = pcall(function() return ts:GetTargetParts(player, q) end)
+    if ok1 then
+        if type(r1) == "table" then return r1 end
+        if type(r2) == "table" then return r2 end
+    end
+    local ok2, a1, a2 = pcall(function() return ts:GetTargetParts(player, q, {}) end)
+    if ok2 then
+        if type(a2) == "table" then return a2 end
+        if type(a1) == "table" then return a1 end
+    end
+    return nil
+end
+
+local function isPlayerProjectile(projectile, eventData, player)
+    if not projectile or not IsDefined(projectile) then return false end
+    local okUser, isPl = pcall(function()
+        local u = projectile.m_user
+        return u and IsDefined(u) and u:IsPlayer()
+    end)
+    if okUser and isPl then return true end
+
+    local h = entityHashKey(projectile)
+    if h and playerProjHashes[h] then
+        if (os.clock() - playerProjHashes[h]) <= 15.0 then
+            return true
+        end
+        playerProjHashes[h] = nil
+    end
+
+    -- Надёжная проверка для переиспользованных снарядов из пула (в т.ч. сразу после Reload All Mods):
+    -- если точка вылета в пределах 2.5 м от игрока и у игрока в руках метательное оружие — это точно наш бросок!
+    if player and IsDefined(player) then
+        local okNear, isNear = pcall(function()
+            local w = ScriptedPuppet.GetActiveWeapon(player)
+            if not w or not IsDefined(w) or not w:IsThrowable() then return false end
+            local sp = eventData and eventData.startPoint or projectile:GetWorldPosition()
+            local pp = player:GetWorldPosition()
+            if not sp or not pp then return false end
+            local dx, dy, dz = sp.x - pp.x, sp.y - pp.y, (sp.z - pp.z)
+            return (dx * dx + dy * dy + dz * dz) <= 6.25
+        end)
+        if okNear and isNear then
+            if h then playerProjHashes[h] = os.clock() end
+            return true
+        end
+    end
+    return false
+end
+
+local function isPositionLineOfSightClear(player, fromPos, toPos, targetEnt)
+    local dx = toPos.x - fromPos.x
+    local dy = toPos.y - fromPos.y
+    local dz = toPos.z - fromPos.z
+    local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if len < 0.4 then return true end
+
+    local s = 0.25 / len
+    local e = math.max(0.0, (len - 0.25) / len)
+    local fx, fy, fz = fromPos.x + dx * s, fromPos.y + dy * s, fromPos.z + dz * s
+    local tx, ty, tz = fromPos.x + dx * e, fromPos.y + dy * e, fromPos.z + dz * e
+
+    -- 1) Точный физический рейкаст через статическую геометрию (стены/здания)
+    local okBridge, clear = pcall(function()
+        if SmartAimLockBridge and SmartAimLockBridge.HasClearLOS then
+            return SmartAimLockBridge.HasClearLOS(player, fx, fy, fz, tx, ty, tz)
+        end
+        return nil
+    end)
+    if okBridge and type(clear) == "boolean" then
+        return clear
+    end
+
+    -- 2) Нативная проверка видимости цели движком (без рейкаста сквозь стены)
+    if targetEnt and IsDefined(targetEnt) then
+        local okVis, vis = pcall(function()
+            local ts = Game.GetTargetingSystem()
+            return ts and ts:IsVisibleTarget(player, targetEnt)
+        end)
+        if okVis and type(vis) == "boolean" then
+            return vis
+        end
+    end
+    return false
+end
+
+local function rayPerpDist(camPos, camFwd, pt)
+    local v = vecSub(pt, camPos)
+    local along = vecDot(v, camFwd)
+    if along <= 0.5 then return 999.0, along end
+    local proj = vecAdd(camPos, vecScale(camFwd, along))
+    return vecLen(vecSub(pt, proj)), along
+end
+
+local function scanThrowTargetInSet(player, ts, camPos, camFwd, targetingSet, maxConeDeg, maxPerpBase, checkLOS)
+    local okScan, bestObj = pcall(function()
+        local q = nil
+        local okQ, qNpc = pcall(function() return Game.TSQ_NPC() end)
+        q = (okQ and qNpc) or TargetSearchQuery.new()
+        q.testedSet = targetingSet
+        q.maxDistance = 52.0
+        q.ignoreInstigator = true
+
+        local parts = getTargetPartsSafe(ts, player, q)
+        if not parts then return nil end
+
+        local minCos = math.cos(math.rad(maxConeDeg))
+        local checked = {}
+        local bestTarget = nil
+        local bestPerp = 999.0
+
+        for _, part in ipairs(parts) do
+            local comp = part and part:GetComponent() or nil
+            local ent = comp and comp:GetEntity() or nil
+            if ent and IsDefined(ent) and ent:IsA("NPCPuppet") then
+                local h = entityHashKey(ent)
+                if h and not checked[h] then
+                    checked[h] = true
+                    if isValidTarget(ent, false) then
+                        local headPos = getTargetHeadPos(ent)
+                        if headPos then
+                            local chestPos = { x = headPos.x, y = headPos.y, z = headPos.z - 0.42 }
+                            local toHead = vecSub(headPos, camPos)
+                            local dist = vecLen(toHead)
+                            if dist >= 1.0 and dist <= 52.0 then
+                                -- Небольшое упреждение выше головы (компенсация падения ножа на дальней дистанции)
+                                local dropLead = math.min(0.85, math.max(0.0, (dist - 10.0) * 0.028))
+                                local leadPos = { x = headPos.x, y = headPos.y, z = headPos.z + dropLead }
+
+                                local cHead = vecDot(camFwd, vecNorm(toHead))
+                                local cChest = vecDot(camFwd, vecNorm(vecSub(chestPos, camPos)))
+                                local cLead = vecDot(camFwd, vecNorm(vecSub(leadPos, camPos)))
+                                local bestCos = math.max(cHead, math.max(cChest, cLead))
+
+                                local pHead = rayPerpDist(camPos, camFwd, headPos)
+                                local pChest = rayPerpDist(camPos, camFwd, chestPos)
+                                local pLead = rayPerpDist(camPos, camFwd, leadPos)
+                                local perp = math.min(pHead, math.min(pChest, pLead))
+
+                                -- Жёсткий коридор вокруг луча прицела (~0.65..0.95 м): бросок в пустоту/стену НЕ захватит далёкого прохожего!
+                                local allowedPerp = maxPerpBase + math.min(0.30, math.max(0.0, (dist - 12.0) * 0.012))
+
+                                if bestCos >= minCos and perp <= allowedPerp and perp < bestPerp then
+                                    if (not checkLOS)
+                                        or isPositionLineOfSightClear(player, camPos, headPos, ent)
+                                        or isPositionLineOfSightClear(player, camPos, chestPos, ent) then
+                                        bestPerp = perp
+                                        bestTarget = ent
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        return bestTarget
+    end)
+    if okScan and bestObj then
+        return bestObj
+    end
+    return nil
+end
+
+local function findThrowTarget(player, cam, trackedTarget)
     if isValidTarget(trackedTarget, false) then
         return trackedTarget
     end
@@ -633,39 +847,23 @@ local function findThrowTarget(player, trackedTarget)
     target = ts:GetLookAtObject(player, true, false)
     if isValidTarget(target, false) then return target end
 
-    -- В режиме «Только смертельное попадание» НЕ захватываем случайного NPC в широком 10°-конусе,
-    -- чтобы камера не улетала при броске мимо врага!
-    if settings.targetFilter == TARGET_LETHAL then
-        return nil
-    end
+    if not cam then return nil end
+    local mat = cam:GetLocalToWorld()
+    local pV = Matrix.GetTranslation(mat)
+    local fV = Matrix.GetDirectionVector(mat)
+    local camPos = { x = pV.x, y = pV.y, z = pV.z }
+    local camFwd = vecNorm({ x = fV.x, y = fV.y, z = fV.z })
 
-    -- Резервный поиск ближайшего NPC в конусе ~10° от прицела (для упреждения по бегущим и бросков навесом)
-    local okClosest, closestObj = pcall(function()
-        local q = nil
-        local okQ, qNpc = pcall(function() return Game.TSQ_NPC() end)
-        if okQ and qNpc then
-            q = qNpc
-        else
-            q = TargetSearchQuery.new()
-        end
-        q.testedSet = TargetingSet.Visible
-        q.maxDistance = 80.0
-        q.ignoreInstigator = true
-        local obj, angleDist = ts:GetObjectClosestToCrosshair(player, EulerAngles.new(0.0, 0.0, 0.0), q)
-        if obj and angleDist then
-            local yaw = angleDist.Yaw or 0.0
-            local pitch = angleDist.Pitch or 0.0
-            if (yaw * yaw + pitch * pitch) <= 100.0 then
-                return obj
-            end
-        end
-        return nil
-    end)
-    if okClosest and isValidTarget(closestObj, false) then
-        return closestObj
-    end
+    -- Узкий точный конус + строгий коридор по метрам: ловит упреждение и спокойных NPC, но игнорирует броски в пустоту!
+    local maxConeDeg = 3.5
+    local maxPerpBase = 0.65
 
-    return nil
+    -- 1) Сначала ищем среди видимых боевой системой целей (Visible)
+    local found = scanThrowTargetInSet(player, ts, camPos, camFwd, TargetingSet.Visible, maxConeDeg, maxPerpBase, true)
+    if found then return found end
+
+    -- 2) Запасной проход по ВСЕМ NPC (Complete) с обязательной проверкой прямой видимости (не сквозь стены!)
+    return scanThrowTargetInSet(player, ts, camPos, camFwd, TargetingSet.Complete, maxConeDeg, maxPerpBase, true)
 end
 
 local function isTargetDeadOrDefeated(target)
@@ -696,6 +894,60 @@ local function isAttackLethal(target, attackData)
     return lethal
 end
 
+local function recordProjectedHit(hitEvent, srcTag)
+    if not hitEvent then return end
+    pcall(function()
+        local target = hitEvent.target
+        if not target or not IsDefined(target) or not target:IsA("NPCPuppet") then return end
+        local attackData = hitEvent.attackData
+        if not attackData or not IsDefined(attackData) then return end
+        local inst = attackData:GetInstigator()
+        if not inst or not IsDefined(inst) or not inst:IsPlayer() then return end
+
+        local dmg = hitEvent.attackComputed:GetTotalAttackValue(gamedataStatPoolType.Health)
+        local curHp = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
+        -- КРИТИЧНО: игнорируем dmg <= 0.0 (движок выходит из ProcessProjectionPipeline досрочно при кэш-хите с 0.0,
+        -- не даём этому нулю затирать реальный предпросмотр урона!)
+        if type(dmg) == "number" and dmg > 0.5 and type(curHp) == "number" and curHp > 0.0 then
+            local tKey = entityHashKey(target)
+            if tKey then
+                local isHs = false
+                local isKill = false
+                pcall(function()
+                    isHs = attackData:HasFlag(hitFlag.Headshot) or attackData:HasFlag(hitFlag.WeakspotHit)
+                    isKill = attackData:HasFlag(hitFlag.Kill)
+                end)
+                projectedDamageByTarget[tKey] = {
+                    dmg = dmg,
+                    curHp = curHp,
+                    willKill = (dmg >= curHp * 0.99) or isKill,
+                    isHs = isHs,
+                    src = srcTag,
+                    time = os.clock(),
+                }
+            end
+        end
+    end)
+end
+
+local function readLiveNameplateProjection(target)
+    if not nameplateDefs or not target or not IsDefined(target) then return nil end
+    local ok, dmgVal = pcall(function()
+        local bb = Game.GetBlackboardSystem():Get(nameplateDefs)
+        if not bb then return nil end
+        local bbEnt = bb:GetEntityID(nameplateDefs.EntityID)
+        if not bbEnt then return nil end
+        if tostring(bbEnt.hash) ~= entityHashKey(target) then return nil end
+        local proj = bb:GetInt(nameplateDefs.DamageProjection)
+        if type(proj) == "number" and proj > 0 then
+            return proj
+        end
+        return nil
+    end)
+    if ok and dmgVal then return dmgVal end
+    return nil
+end
+
 local function passesTargetFilter(target, knownLethal)
     if settings.targetFilter == TARGET_ALL then
         return true
@@ -717,38 +969,85 @@ local function passesTargetFilter(target, knownLethal)
         if knownLethal ~= nil then
             return knownLethal
         end
-        -- 1) Предпросмотр урона движка (projectionPipeline): движок считает базовый урон без стелс/крит-бонусов,
-        --    поэтому вне боя (в стелсе) учитываем реалистичный множитель ~2.2x, а в бою ~1.35x!
-        if lastProjectedLethal and (os.clock() - lastProjectedLethal.time) <= 0.85 then
-            local okHash, tHash = pcall(function() return target:GetEntityID().hash end)
-            if okHash and tHash and tHash == lastProjectedLethal.targetHash then
-                if lastProjectedLethal.willKill then return true end
-                local player = Game.GetPlayer()
-                local inStealth = player and IsDefined(player) and (not player:IsInCombat())
-                local mult = inStealth and 2.2 or 1.35
-                if lastProjectedLethal.dmg and lastProjectedLethal.curHp and lastProjectedLethal.curHp > 0 then
-                    return (lastProjectedLethal.dmg * mult) >= lastProjectedLethal.curHp
-                end
-                return false
-            end
-        end
-        -- 2) Запасная оценка по реальным статам оружия и HP врага
-        local okEst, estLethal = pcall(function()
-            local sps = Game.GetStatPoolsSystem()
-            local curHp = sps:GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
-            local player = Game.GetPlayer()
-            local weapon = player and ScriptedPuppet.GetActiveWeapon(player) or nil
-            if weapon and IsDefined(weapon) and type(curHp) == "number" and curHp > 0.0 then
-                local ss = Game.GetStatsSystem()
-                local dmg = ss:GetStatValue(weapon:GetEntityID(), gamedataStatType.DamagePerHit)
-                if type(dmg) == "number" and dmg > 1.0 then
-                    local mult = (not player:IsInCombat()) and 2.4 or 1.5
-                    return (dmg * mult) >= curHp
-                end
-            end
-            return false
+
+        -- Берём ТОЛЬКО реальный предпросмотр урона самого движка игры (то, что движок рисует на полоске ХП врага):
+        -- никаких выдуманных формул и коэффициентов — учитываются все перки, моды, импланты, броня и зона попадания!
+        local curHp = nil
+        pcall(function()
+            curHp = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
         end)
-        return okEst and estLethal
+        if type(curHp) ~= "number" or curHp <= 0.0 then
+            return false
+        end
+
+        local now = os.clock()
+        local tKey = entityHashKey(target)
+        local rec = tKey and projectedDamageByTarget[tKey] or nil
+        local bbProj = readLiveNameplateProjection(target)
+        local inCombat = false
+        pcall(function()
+            local pl = Game.GetPlayer()
+            inCombat = pl and IsDefined(pl) and pl:IsInCombat() or false
+        end)
+
+        -- Берём реальное значение предпросмотра движка: приоритет у свежего FillInDamageBlackboard / ProcessProjectionPipeline,
+        -- либо прямое значение полоски ХП из UI_NameplateData.DamageProjection
+        local bestDmg = 0.0
+        local bestSrc = "NONE"
+        local isHsFlag = false
+        local hasKillFlag = false
+
+        if rec and (now - rec.time) <= 1.5 and rec.dmg > 0.5 then
+            bestDmg = rec.dmg
+            bestSrc = rec.src
+            isHsFlag = rec.isHs == true
+            hasKillFlag = rec.willKill == true
+        end
+        if bbProj and bbProj > bestDmg then
+            bestDmg = bbProj
+            bestSrc = bestSrc .. "+BB"
+        end
+
+        local lethal = hasKillFlag or (bestDmg >= curHp * 0.99)
+        local nearHead = false
+        local effDmg = bestDmg
+
+        -- Движковый ProcessProjectionPipeline для метательных ножей считает базовый урон (в тело, с учётом всех перков,
+        -- модов и брони врага), но ставит hs=false и не применяет нативный стат HeadshotDamageMultiplier оружия!
+        -- Поэтому, если движок ещё не учёл хэдшот (hs=false), а прицел наведён точно в голову (<= 0.24 м),
+        -- умножаем реальный движковый projDmg на реальный стат HeadshotDamageMultiplier текущего оружия.
+        if (not lethal) and bestDmg > 0.5 and (not isHsFlag) then
+            pcall(function()
+                local pl = Game.GetPlayer()
+                if not pl or not IsDefined(pl) then return end
+                local cam = pl:GetFPPCameraComponent()
+                local headPos = getTargetHeadPos(target)
+                if not cam or not headPos then return end
+
+                local mat = cam:GetLocalToWorld()
+                local pV = Matrix.GetTranslation(mat)
+                local fV = Matrix.GetDirectionVector(mat)
+                local cPos = { x = pV.x, y = pV.y, z = pV.z }
+                local cFwd = vecNorm({ x = fV.x, y = fV.y, z = fV.z })
+                local distToH = vecLen(vecSub(headPos, cPos))
+                local dropLead = math.min(0.45, math.max(0.0, (distToH - 12.0) * 0.018))
+                local leadHead = { x = headPos.x, y = headPos.y, z = headPos.z + dropLead }
+                local pHead = math.min(rayPerpDist(cPos, cFwd, headPos), rayPerpDist(cPos, cFwd, leadHead))
+                if pHead <= 0.24 then
+                    nearHead = true
+                    local w = ScriptedPuppet.GetActiveWeapon(pl)
+                    if w and IsDefined(w) then
+                        local hsStat = Game.GetStatsSystem():GetStatValue(w:GetEntityID(), gamedataStatType.HeadshotDamageMultiplier)
+                        if type(hsStat) == "number" and hsStat > 0.05 then
+                            effDmg = bestDmg * (1.0 + hsStat)
+                        end
+                    end
+                end
+            end)
+            lethal = (effDmg >= curHp * 0.99)
+        end
+
+        return lethal
     end
 
     return true
@@ -768,7 +1067,15 @@ local function passesHeadshotCheck(cam, headPos)
 
     local dirToHead = vecScale(toHead, 1.0 / dist)
     local cosAngle = vecDot(camFwd, dirToHead)
-    return cosAngle >= 0.9969
+    if cosAngle >= 0.9954 then return true end
+    -- Учитываем поправку на падение ножа (прицел чуть выше головы на дальней дистанции)
+    local dropLead = math.min(0.75, math.max(0.0, (dist - 10.0) * 0.025))
+    if dropLead > 0.01 then
+        local leadHead = { x = headPos.x, y = headPos.y, z = headPos.z + dropLead }
+        local dirToLead = vecNorm(vecSub(leadHead, camPos))
+        if vecDot(camFwd, dirToLead) >= 0.9954 then return true end
+    end
+    return false
 end
 
 local function beginReturnPhase()
@@ -789,16 +1096,34 @@ local function beginHoldPhase()
     holdElapsed = 0.0
     local camPos = currentCamWorldPos or lastProjPos
     local headPos = smoothedHeadPos or getTargetHeadPos(activeTarget)
-    -- Ставим точку крупного плана ТОЧНО на заданной дистанции stopDistance от головы врага
-    -- (строго вдоль текущей линии подлёта, чтобы не было бокового скачка и отставания на 2–3 м!)
-    if camPos and headPos then
-        local targetDist = math.max(0.3, settings.stopDistance)
-        local fromHead = vecSub(camPos, headPos)
-        local d = vecLen(fromHead)
-        local dirFromHead = (d > 0.05)
-            and vecScale(fromHead, 1.0 / d)
-            or vecScale(lastVelDir or { x = 0.0, y = 1.0, z = 0.0 }, -1.0)
-        camPos = vecAdd(headPos, vecScale(dirFromHead, targetDist))
+    -- Инициализируем плавную киношную орбиту (облёт слева-направо или справа-налево) вокруг головы и воткнутого ножа!
+    if headPos then
+        local targetDist = math.max(0.35, settings.stopDistance)
+        local dir = lastVelDir or { x = 0.0, y = 1.0, z = 0.0 }
+        local flat = { x = dir.x, y = dir.y, z = 0.0 }
+        if vecLen(flat) < 0.05 then flat = { x = 0.0, y = 1.0, z = 0.0 } end
+        holdDirFlat = vecNorm(flat)
+        holdRightFlat = vecNorm(vecCross(holdDirFlat, { x = 0.0, y = 0.0, z = 1.0 }))
+
+        local baseAngleDeg = (activeShotStyle == STYLE_CLASSIC_CHASE) and 28 or math.min(85, math.max(15, settings.flightSideAngle or 70))
+        local holdAngRad = math.rad(baseAngleDeg) * 0.65
+        holdStartAzimuth = holdAngRad * sideSign
+        holdBaseHeight = (activeShotStyle == 2) and -0.06 or 0.08
+
+        if settings.orbitMode == ORBIT_OFF then
+            orbitSweepSign = 0.0
+        elseif settings.orbitMode == ORBIT_LEFT_TO_RIGHT then
+            orbitSweepSign = 1.0
+        elseif settings.orbitMode == ORBIT_RIGHT_TO_LEFT then
+            orbitSweepSign = -1.0
+        else
+            -- Авто: если камера прилетела слева (sideSign < 0), облетаем слева-направо (+1); если справа — справа-налево (-1)
+            orbitSweepSign = -sideSign
+        end
+
+        local backOffset = vecScale(holdDirFlat, -targetDist * math.cos(holdStartAzimuth))
+        local sideOffset = vecScale(holdRightFlat, targetDist * math.sin(holdStartAzimuth))
+        camPos = vecAdd(headPos, vecAdd(backOffset, vecAdd(sideOffset, { x = 0.0, y = 0.0, z = holdBaseHeight })))
     end
     holdCamWorldPos = camPos
     setSlowMo(settings.impactSlowdown)
@@ -809,10 +1134,27 @@ local function initCameraScene(cam, startPos, headPos, slowPercent)
     flightElapsed = 0.0
     holdElapsed = 0.0
     returnElapsed = 0.0
-    sideSign = -sideSign
+
+    -- Направление стороны полёта и облёта
+    if settings.orbitMode == ORBIT_LEFT_TO_RIGHT then
+        sideSign = -1.0
+    elseif settings.orbitMode == ORBIT_RIGHT_TO_LEFT then
+        sideSign = 1.0
+    else
+        sideSign = -sideSign
+    end
+
+    -- Выбор ракурса для этого броска
+    if settings.flightCameraStyle == STYLE_DYNAMIC_MIX then
+        -- 1 = боковой с облётом, 2 = низкий героический, 3 = классический сзади-сбоку
+        activeShotStyle = math.random(1, 3)
+    else
+        activeShotStyle = settings.flightCameraStyle or STYLE_SIDE_ORBIT
+    end
 
     lastProjPos = startPos
     lastVelDir = vecNorm(vecSub(headPos, startPos))
+    flightStartDist = math.max(2.0, vecLen(vecSub(headPos, startPos)))
     smoothedHeadPos = { x = headPos.x, y = headPos.y, z = headPos.z }
 
     local pPos, pRot = getParentCameraTransform(cam)
@@ -821,16 +1163,16 @@ local function initCameraScene(cam, startPos, headPos, slowPercent)
     appliedLocalPos = { x = 0.0, y = 0.0, z = 0.0 }
     appliedLocalRot = { i = 0.0, j = 0.0, k = 0.0, r = 1.0 }
 
-    -- Если игрок был в зуме (например, снайперский прицел), плавно расширяем FOV до обычного
+    -- Сохраняем точный нормальный FOV игрока (и исходный зум, если игрок целился из снайперки)
     fovNormal = getPlayerNormalFOV()
     local okFov, curFov = pcall(function() return cam:GetFOV() end)
-    if okFov and type(curFov) == "number" and curFov > 1.0 and curFov < (fovNormal - 1.5) then
-        fovActive = true
+    if okFov and type(curFov) == "number" and curFov > 1.0 then
         fovStart = curFov
         fovCurrent = curFov
+        fovActive = (curFov < (fovNormal - 1.5)) or ((settings.cinematicZoomDeg or 0) > 0)
         fovElapsed = 0.0
     else
-        fovActive = false
+        fovActive = (settings.cinematicZoomDeg or 0) > 0
         fovStart = fovNormal
         fovCurrent = fovNormal
         fovElapsed = 0.0
@@ -858,23 +1200,25 @@ local function isLastLivingEnemy(player, target)
             return false
         end
 
-        local targetHash = target:GetEntityID().hash
+        local targetHash = entityHashKey(target)
         local ts = Game.GetTargetingSystem()
         if not ts then return false end
 
-        local q = TSQ_NPC()
+        local q = nil
+        local okQ, qNpc = pcall(function() return Game.TSQ_NPC() end)
+        q = (okQ and qNpc) or TargetSearchQuery.new()
         q.testedSet = TargetingSet.Complete
         q.maxDistance = 30.0
         q.ignoreInstigator = true
-        local okParts, parts = ts:GetTargetParts(player, q)
-        if not okParts or not parts then return false end
+        local parts = getTargetPartsSafe(ts, player, q)
+        if not parts then return false end
 
         local checked = {}
         for _, part in ipairs(parts) do
             local ent = part:GetComponent() and part:GetComponent():GetEntity() or nil
             if ent and IsDefined(ent) and ent:IsA("NPCPuppet") then
-                local h = ent:GetEntityID().hash
-                if h ~= targetHash and not checked[h] then
+                local h = entityHashKey(ent)
+                if h and h ~= targetHash and not checked[h] then
                     checked[h] = true
                     if ScriptedPuppet.IsActive(ent) and not ScriptedPuppet.IsDefeated(ent) then
                         if ent:IsInCombat() or GameObject.GetAttitudeBetween(player, ent) == EAIAttitude.AIA_Hostile then
@@ -898,17 +1242,22 @@ local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     local player = Game.GetPlayer()
     if not player or not IsDefined(player) or player:IsDead() then return end
 
+    if not isPlayerProjectile(projectile, eventData, player) then
+        return
+    end
+
+    -- Каждый бросок с найденной целью оцениваем ровно один раз (защита от двойного ролла OnShootTarget + ExecuteParabolicLaunch)
+    local projHash = entityHashKey(projectile)
+    local nowClock = os.clock()
+    if projHash and projHash == lastEvaluatedProjHash and (nowClock - lastEvaluatedProjTime) < 0.15 then
+        return
+    end
+
     local engineAiming = isPlayerEngineAiming(player)
     if settings.holdAimToKeep and not isAimHeld() and not engineAiming then return end
 
     local cam = player:GetFPPCameraComponent()
     if not cam then return end
-
-    local projHash = nil
-    pcall(function() projHash = projectile:GetEntityID().hash end)
-    if not projHash or projHash ~= lastPlayerProjHash then
-        return
-    end
 
     local startPos = nil
     pcall(function()
@@ -929,8 +1278,11 @@ local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     if not playerPosRaw then return end
     local playerPos = { x = playerPosRaw.x, y = playerPosRaw.y, z = playerPosRaw.z }
 
-    local target = findThrowTarget(player, trackedTarget)
+    local target = findThrowTarget(player, cam, trackedTarget)
     if not target then return end
+
+    lastEvaluatedProjHash = projHash
+    lastEvaluatedProjTime = nowClock
 
     local headPos = getTargetHeadPos(target)
     if not headPos then return end
@@ -951,6 +1303,7 @@ local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     aimFallbackActive = settings.holdAimToKeep and (not isAimHeld()) and engineAiming
     activeProjectile = projectile
     activeTarget = target
+    launchStartPos = { x = startPos.x, y = startPos.y, z = startPos.z }
     isVirtualBullet = false
     projHitConfirmed = false
     projHitElapsed = 0.0
@@ -1001,10 +1354,11 @@ local function tryStartConfirmedKillCam(target, hitPos, knownLethal)
     virtualStartPos = startPos
     virtualHitPos = hitPos
     virtualEndPos = aimFocus
-    -- Плавный стремительный полёт пули/доезд камеры: 0.22–0.55 сек
-    virtualFlightDuration = math.min(0.55, math.max(0.20, dist / 55.0))
+    -- Виртуальный доезд камеры теперь честно зависит от «Замедления в полёте» (а не зашит в 0.25 с!)
+    local slowFactor = 1.0 / math.max(0.08, 1.0 - ((settings.flightSlowdown or 80) / 100.0))
+    virtualFlightDuration = math.min(1.60, math.max(0.35, (dist / 65.0) * math.min(4.0, slowFactor * 0.45)))
 
-    initCameraScene(cam, startPos, aimFocus, settings.impactSlowdown)
+    initCameraScene(cam, startPos, aimFocus, settings.flightSlowdown)
 end
 
 -- Фильтр OnHit: в REDengine ScriptedPuppet.OnHit срабатывает ДО списания HP,
@@ -1041,9 +1395,10 @@ local function tryStartOnHitKillCam(target, evt)
         end
         local weapon = attackData:GetWeapon()
         if not weapon or not IsDefined(weapon) then return false end
+        -- Для метательного оружия Kill-Cam запускается ТОЛЬКО в момент броска с реальным полётом снаряда,
+        -- чтобы никогда не было запоздалого приближения «только в момент попадания»!
         if weapon:IsThrowable() then
-            if AttackData.IsMelee(atype) then return false end
-            return settings.allWeapons or settings.allowThrowable
+            return false
         end
         if AttackData.IsMelee(atype) then return false end
         if not anyRangedEnabled() then return false end
@@ -1260,11 +1615,91 @@ local function setupMenu()
         function(v) settings.holdDuration = v; saveSettings() end
     )
 
+    nativeSettings.addSelectorString(
+        "/KnifeKillCam/camera",
+        "Стиль съёмки полёта",
+        "Выберите киношный стиль камеры в полёте: Боковой с облётом (нож крупно в центре), Динамический микс (случайно чередует боковой, низкий героический и классику) или Классический сзади-сбоку.",
+        {
+            [1] = "Боковой киношный (облёт ножа)",
+            [2] = "Динамический микс (3 ракурса)",
+            [3] = "Классический (сзади-сбоку)",
+        },
+        settings.flightCameraStyle, defaults.flightCameraStyle,
+        function(v) settings.flightCameraStyle = v; saveSettings() end
+    )
+
+    nativeSettings.addRangeInt(
+        "/KnifeKillCam/camera",
+        "Угол камеры сбоку в полёте (°)",
+        "Ракурс камеры относительно полёта ножа: 70° (по умолчанию) = сбоку и слегка сзади под углом ~20° — нож чётко виден во всю длину в центре кадра, а враг впереди; 90° = строго сбоку; 20–30° = классический вид сзади.",
+        15, 90, 5,
+        settings.flightSideAngle, defaults.flightSideAngle,
+        function(v) settings.flightSideAngle = v; saveSettings() end
+    )
+
+    nativeSettings.addRangeFloat(
+        "/KnifeKillCam/camera",
+        "Дистанция камеры от ножа (м)",
+        "Насколько близко камера летит к самому ножу (по умолчанию: 0.55 м — нож крупно и чётко в центре кадра).",
+        0.35, 1.20, 0.05, "%.2f",
+        settings.flightCamDistance, defaults.flightCamDistance,
+        function(v) settings.flightCamDistance = v; saveSettings() end
+    )
+
+    nativeSettings.addSelectorString(
+        "/KnifeKillCam/camera",
+        "Облёт камеры (орбита)",
+        "Плавный киношный облёт камеры по дуге вокруг ножа и цели при попадании (в духе Матрицы / Sniper Elite).",
+        {
+            [1] = "Авто (чередовать слева/справа)",
+            [2] = "Всегда слева направо",
+            [3] = "Всегда справа налево",
+            [4] = "Без облёта (статично)",
+        },
+        settings.orbitMode, defaults.orbitMode,
+        function(v) settings.orbitMode = v; saveSettings() end
+    )
+
+    nativeSettings.addRangeInt(
+        "/KnifeKillCam/camera",
+        "Угол облёта вокруг цели (°)",
+        "На сколько градусов камера плавно облетает голову врага и воткнутый нож во время крупного плана (по умолчанию: 55°).",
+        0, 120, 5,
+        settings.orbitDegrees, defaults.orbitDegrees,
+        function(v) settings.orbitDegrees = v; saveSettings() end
+    )
+
+    nativeSettings.addRangeInt(
+        "/KnifeKillCam/camera",
+        "Киношный зум объектива (°)",
+        "Плавное сужение угла обзора (телеобъектив) во время полёта и попадания — делает нож и крупный план более выразительными (при возврате FOV точно восстанавливается). По умолчанию: 12° (0 — выкл).",
+        0, 25, 1,
+        settings.cinematicZoomDeg, defaults.cinematicZoomDeg,
+        function(v) settings.cinematicZoomDeg = v; saveSettings() end
+    )
+
+    nativeSettings.addRangeInt(
+        "/KnifeKillCam/camera",
+        "Киношный наклон горизонта (°)",
+        "Лёгкий динамичный крен камеры («голландский угол») в сторону облёта в духе экшен-фильмов (по умолчанию: 6°, 0 — строго ровный горизонт).",
+        0, 15, 1,
+        settings.dutchTiltDeg, defaults.dutchTiltDeg,
+        function(v) settings.dutchTiltDeg = v; saveSettings() end
+    )
+
+    nativeSettings.addSwitch(
+        "/KnifeKillCam/camera",
+        "Импульс отдачи камеры при попадании",
+        "Короткий сочный киношный толчок камеры в момент вонзания ножа (0.18 с, без последующего дрожания).",
+        settings.impactPunch, defaults.impactPunch,
+        function(v) settings.impactPunch = v; saveSettings() end
+    )
+
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
         "Замедление в полёте (%)",
-        "Степень замедления времени, пока нож летит к цели.",
-        0, 95, 5,
+        "Степень замедления времени, пока нож летит к цели. Нож летит очень быстро (~40–50 м/с), поэтому для зрелищного полёта рекомендуется 90–96% (до 98% — супер-слоумо).",
+        0, 98, 1,
         settings.flightSlowdown, defaults.flightSlowdown,
         function(v) settings.flightSlowdown = v; saveSettings() end
     )
@@ -1272,8 +1707,8 @@ local function setupMenu()
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
         "Замедление при попадании (%)",
-        "Степень замедления времени во время крупного плана попадания в голову.",
-        0, 95, 5,
+        "Степень замедления времени во время крупного плана и облёта цели (рекомендуется 85–95%).",
+        0, 98, 1,
         settings.impactSlowdown, defaults.impactSlowdown,
         function(v) settings.impactSlowdown = v; saveSettings() end
     )
@@ -1302,7 +1737,9 @@ end
 registerForEvent("onInit", function()
     REASON = CName.new("KnifeKillCam")
     NO_CAMERA_CONTROL_ID = TweakDBID.new("GameplayRestriction.NoCameraControl")
-    uiDefs = Game.GetAllBlackboardDefs().UI_System
+    local allDefs = Game.GetAllBlackboardDefs()
+    uiDefs = allDefs.UI_System
+    nameplateDefs = allDefs.UI_NameplateData
     math.randomseed(os.time())
 
     cetVersionNum = tonumber((GetVersion():gsub('^v(%d+)%.(%d+)%.(%d+)(.*)', function(major, minor, patch, wip)
@@ -1411,7 +1848,16 @@ registerForEvent("onInit", function()
     Observe("MeleeProjectile", "OnProjectileInitialize", function(this, eventData)
         pcall(function()
             if eventData and eventData.owner and eventData.owner:IsPlayer() then
-                lastPlayerProjHash = this:GetEntityID().hash
+                local now = os.clock()
+                local h = entityHashKey(this)
+                if h then
+                    playerProjHashes[h] = now
+                    for k, tsVal in pairs(playerProjHashes) do
+                        if (now - tsVal) > 20.0 then
+                            playerProjHashes[k] = nil
+                        end
+                    end
+                end
             end
         end)
     end)
@@ -1431,28 +1877,28 @@ registerForEvent("onInit", function()
         tryStartThrowableKillCam(this, eventData, nil)
     end)
 
-    -- Отслеживаем реальный движковый предпросмотр урона (projectionPipeline),
-    -- чтобы перед броском ножа точно знать, убьёт ли удар (включая элиту 100% HP и Полуоборот!)
+    -- Дополнительная страховка: срабатывает при любом параболическом запуске (включая кастомные стили метания)
+    ObserveAfter("MeleeProjectile", "ExecuteParabolicLaunch", function(this, eventData)
+        tryStartThrowableKillCam(this, eventData, nil)
+    end)
+
+    -- Отслеживаем реальный движковый предпросмотр урона (то, что игра считает для полоски ХП при прицеливании!):
+    -- ProcessProjectionPipeline и FillInDamageBlackboard работают прямо в нативном конвейере предпросмотра урона.
+    ObserveAfter("DamageSystem", "ProcessProjectionPipeline", function(this, hitEvent, cache)
+        if not settings.enabled or settings.targetFilter ~= TARGET_LETHAL then return end
+        recordProjectedHit(hitEvent, "ProjectionPipeline")
+    end)
+
+    ObserveAfter("DamageSystem", "FillInDamageBlackboard", function(this, hitEvent)
+        if not settings.enabled or settings.targetFilter ~= TARGET_LETHAL then return end
+        recordProjectedHit(hitEvent, "FillInBlackboard")
+    end)
+
     ObserveAfter("DamageSystem", "ModifyHitData", function(this, hitEvent)
         if not settings.enabled or settings.targetFilter ~= TARGET_LETHAL then return end
         pcall(function()
-            if not hitEvent or not hitEvent.projectionPipeline then return end
-            local target = hitEvent.target
-            if not target or not IsDefined(target) or not target:IsA("NPCPuppet") then return end
-            local attackData = hitEvent.attackData
-            if not attackData or not IsDefined(attackData) then return end
-            local inst = attackData:GetInstigator()
-            if not inst or not IsDefined(inst) or not inst:IsPlayer() then return end
-            local dmg = hitEvent.attackComputed:GetTotalAttackValue(gamedataStatPoolType.Health)
-            local curHp = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
-            if type(dmg) == "number" and type(curHp) == "number" and curHp > 0.0 then
-                lastProjectedLethal = {
-                    targetHash = target:GetEntityID().hash,
-                    dmg = dmg,
-                    curHp = curHp,
-                    willKill = (dmg >= curHp * 0.98) or attackData:HasFlag(hitFlag.Kill),
-                    time = os.clock(),
-                }
+            if hitEvent and hitEvent.projectionPipeline then
+                recordProjectedHit(hitEvent, "ModifyHitProj")
             end
         end)
     end)
@@ -1556,6 +2002,39 @@ registerForEvent("onUpdate", function(delta)
         end
     end
 
+    -- Если выбран режим «Только смертельное попадание», просим движок рассчитывать предпросмотр урона
+    -- при прицеливании даже в открытом бою (а не только в стелсе)!
+    if settings.enabled and settings.targetFilter == TARGET_LETHAL and not isOverlayOpen then
+        local pProj = Game.GetPlayer()
+        if pProj and IsDefined(pProj) and not pProj:IsDead() then
+            local aimingNow = isAimHeld() or isPlayerEngineAiming(pProj)
+            if aimingNow then
+                pcall(function()
+                    local w = ScriptedPuppet.GetActiveWeapon(pProj)
+                    local atk = w and IsDefined(w) and w:GetCurrentAttack() or nil
+                    if atk and IsDefined(atk) then
+                        atk:SetDamageProjectionActive(true)
+                        forcedProjAttack = atk
+                    end
+                end)
+            elseif forcedProjAttack then
+                pcall(function()
+                    if IsDefined(forcedProjAttack) then
+                        forcedProjAttack:SetDamageProjectionActive(false)
+                    end
+                end)
+                forcedProjAttack = nil
+            end
+        end
+    elseif forcedProjAttack then
+        pcall(function()
+            if IsDefined(forcedProjAttack) then
+                forcedProjAttack:SetDamageProjectionActive(false)
+            end
+        end)
+        forcedProjAttack = nil
+    end
+
     if state == STATE_IDLE then return end
 
     local ts = Game.GetTimeSystem()
@@ -1583,17 +2062,32 @@ registerForEvent("onUpdate", function(delta)
     local dt = math.min(math.max(tonumber(delta) or 0.0, 0.0), 0.1)
 
     -- Во время FOLLOW и HOLD подавляем геймпадный AimSnap / LookAt / остаточный ввод стика
+    -- и страхуем замедление, чтобы сторонний UnsetTimeDilation не сбросил slow-mo во время полёта!
     if state == STATE_FOLLOW or state == STATE_HOLD then
         breakGamepadTargeting(player, cam)
+        if isDilationApplied and ts and REASON and not ts:IsTimeDilationActive(REASON) then
+            ts:SetTimeDilation(REASON, lastDilation)
+        end
     end
 
-    -- Плавное расширение FOV из зума прицела до обычного FOV игрока во время FOLLOW и HOLD
+    -- Плавное управление FOV: выход из снайперского зума + киношный телеобъектив в полёте и при попадании
     if fovActive and (state == STATE_FOLLOW or state == STATE_HOLD) then
         fovElapsed = fovElapsed + dt
-        local durFov = settings.fovRestoreMs / 1000.0
-        local tf = (durFov <= 0.001) and 1.0 or math.min(1.0, fovElapsed / durFov)
-        local easedFov = tf * tf * (3.0 - 2.0 * tf)
-        fovCurrent = fovStart + (fovNormal - fovStart) * easedFov
+        local zoomDeg = math.max(0, settings.cinematicZoomDeg or 0)
+        local targetFov = fovNormal
+        if state == STATE_FOLLOW then
+            targetFov = math.max(42.0, fovNormal - zoomDeg * 0.55)
+        elseif state == STATE_HOLD then
+            targetFov = math.max(40.0, fovNormal - zoomDeg)
+        end
+        if fovStart < (fovNormal - 1.5) and fovElapsed < (settings.fovRestoreMs / 1000.0) then
+            local durFov = math.max(0.05, settings.fovRestoreMs / 1000.0)
+            local tf = math.min(1.0, fovElapsed / durFov)
+            local easedFov = tf * tf * (3.0 - 2.0 * tf)
+            fovCurrent = fovStart + (targetFov - fovStart) * easedFov
+        else
+            fovCurrent = fovCurrent + (targetFov - fovCurrent) * math.min(1.0, dt * 4.5)
+        end
         cam:SetFOV(fovCurrent)
     end
 
@@ -1628,7 +2122,9 @@ registerForEvent("onUpdate", function(delta)
                 return
             end
             projPos = { x = pRaw.x, y = pRaw.y, z = pRaw.z }
-            if projPos.x == 0.0 and projPos.y == 0.0 and projPos.z == 0.0 then
+            -- Защита от нулевых или «старых» координат пула в первые ~0.06 с до первого физического тика снаряда!
+            if (projPos.x == 0.0 and projPos.y == 0.0 and projPos.z == 0.0)
+                or (flightElapsed < 0.06 and vecLen(vecSub(projPos, lastProjPos)) > 3.5) then
                 projPos = lastProjPos
             end
             local move = vecSub(projPos, lastProjPos)
@@ -1653,7 +2149,7 @@ registerForEvent("onUpdate", function(delta)
         end
         local headPos = smoothedHeadPos
 
-        if headPos then
+        if headPos and (isVirtualBullet or flightElapsed >= 0.04) then
             local distToHead = vecLen(vecSub(headPos, projPos))
             if distToHead <= settings.stopDistance then
                 beginHoldPhase()
@@ -1662,15 +2158,54 @@ registerForEvent("onUpdate", function(delta)
         end
 
         local right = vecNorm(vecCross(lastVelDir, { x = 0.0, y = 0.0, z = 1.0 }))
-        local desiredPos = vecAdd(
-            vecSub(projPos, vecScale(lastVelDir, 0.55)),
-            vecAdd(vecScale(right, 0.22 * sideSign), { x = 0.0, y = 0.0, z = 0.12 })
-        )
-        local lookTarget = headPos or vecAdd(projPos, vecScale(lastVelDir, 2.0))
-        local desiredRot = lookAtQuat(desiredPos, lookTarget)
+        local camDist = math.max(0.35, settings.flightCamDistance or 0.55)
+        local baseSideDeg = math.min(90, math.max(15, settings.flightSideAngle or 70))
+        local heightOff = 0.05
 
-        local smoothPos = math.min(1.0, dt * 18.0)
-        local smoothRot = math.min(1.0, dt * 14.0)
+        if activeShotStyle == STYLE_CLASSIC_CHASE then
+            baseSideDeg = 25
+            camDist = math.max(camDist, 0.65)
+            heightOff = 0.12
+        elseif activeShotStyle == 2 then
+            -- Низкий героический ракурс снизу-сбоку
+            baseSideDeg = math.min(82, math.max(55, baseSideDeg))
+            heightOff = -0.14
+        end
+
+        -- Доля пройденного пути (0 -> 1) для плавного киношного облёта вокруг ножа прямо во время полёта!
+        local flightFrac = 0.0
+        if headPos then
+            local distNow = vecLen(vecSub(headPos, projPos))
+            flightFrac = math.min(1.0, math.max(0.0, 1.0 - (distNow / math.max(1.0, flightStartDist))))
+        end
+        local flightOrbitDeg = (settings.orbitMode ~= ORBIT_OFF) and ((flightFrac - 0.5) * 26.0) or 0.0
+        local dynSideDeg = math.min(95, math.max(12, baseSideDeg - flightOrbitDeg))
+        local sideRad = math.rad(dynSideDeg)
+
+        local backOff = vecScale(lastVelDir, -camDist * math.cos(sideRad))
+        local sideOff = vecScale(right, camDist * math.sin(sideRad) * sideSign)
+        local desiredPos = vecAdd(projPos, vecAdd(backOff, vecAdd(sideOff, { x = 0.0, y = 0.0, z = heightOff })))
+
+        -- Держим сам НОЖ строго в центре кадра, а за последние ~1.4 м до врага плавно переводим фокус на голову цели!
+        local knifeFocus = vecAdd(projPos, vecScale(lastVelDir, 0.12))
+        local lookTarget = knifeFocus
+        if headPos then
+            local distToHeadNow = vecLen(vecSub(headPos, projPos))
+            local blendStart = math.max(settings.stopDistance + 1.4, 2.0)
+            if distToHeadNow < blendStart then
+                local blendT = 1.0 - math.max(0.0, (distToHeadNow - settings.stopDistance) / math.max(0.2, blendStart - settings.stopDistance))
+                blendT = blendT * blendT * (3.0 - 2.0 * blendT)
+                lookTarget = vecLerp(knifeFocus, headPos, blendT)
+            end
+        end
+
+        local rollRad = math.rad((settings.dutchTiltDeg or 0) * (-sideSign))
+        local desiredRot = applyRollToQuat(lookAtQuat(desiredPos, lookTarget), rollRad)
+
+        -- В первые 0.15 с быстро подхватываем нож в кадр, затем летим плавно и мягко
+        local posSpeed = (flightElapsed < 0.15) and 32.0 or 20.0
+        local smoothPos = math.min(1.0, dt * posSpeed)
+        local smoothRot = math.min(1.0, dt * 18.0)
         currentCamWorldPos = vecLerp(currentCamWorldPos, desiredPos, smoothPos)
         currentCamWorldRot = quatNlerp(currentCamWorldRot, desiredRot, smoothRot)
 
@@ -1688,17 +2223,10 @@ registerForEvent("onUpdate", function(delta)
             return
         end
 
-        -- Если выбран режим «Только смертельное попадание» — как только нож реально попал,
-        -- проверяем, погиб ли враг (убирает зависание камеры на живом враге, например при ударе рукоятью или промахе в плечо!)
+        -- Если нож вообще пролетел мимо врага (не было попадания за 0.65 с и цель жива) — возвращаем камеру.
+        -- Если же нож попал (даже если враг дёрнулся в полёте и удар пришёлся в тело вместо головы) — доигрываем кадр!
         if settings.targetFilter == TARGET_LETHAL and not isVirtualBullet then
-            if projHitConfirmed then
-                projHitElapsed = projHitElapsed + dt
-                if projHitElapsed >= 0.08 and not activeTargetKilled and not isTargetDeadOrDefeated(activeTarget) then
-                    beginReturnPhase()
-                    return
-                end
-            elseif holdElapsed >= 0.65 and not activeTargetKilled and not isTargetDeadOrDefeated(activeTarget) then
-                -- Защита на случай пролёта мимо цели рядом с головой без коллизии
+            if (not projHitConfirmed) and holdElapsed >= 0.65 and not activeTargetKilled and not isTargetDeadOrDefeated(activeTarget) then
                 beginReturnPhase()
                 return
             end
@@ -1714,9 +2242,31 @@ registerForEvent("onUpdate", function(delta)
             end
         end
         if smoothedHeadPos and holdCamWorldPos then
-            currentCamWorldPos = vecLerp(currentCamWorldPos, holdCamWorldPos, math.min(1.0, dt * 10.0))
-            local desiredRot = lookAtQuat(currentCamWorldPos, smoothedHeadPos)
-            currentCamWorldRot = quatNlerp(currentCamWorldRot, desiredRot, math.min(1.0, dt * 9.0))
+            local targetHoldPos = holdCamWorldPos
+            if holdDirFlat and holdRightFlat then
+                local t = math.min(1.0, holdElapsed / math.max(0.2, settings.holdDuration))
+                local eased = 1.0 - (1.0 - t) * (1.0 - t)
+                local sweepRad = math.rad(settings.orbitDegrees or 0) * orbitSweepSign * eased
+                local curAz = holdStartAzimuth + sweepRad
+                local targetDist = math.max(0.35, settings.stopDistance)
+                -- Плавный подъём камеры («кран») + орбитальный облёт слева-направо / справа-налево
+                local craneZ = holdBaseHeight + 0.09 * eased
+                local backOffset = vecScale(holdDirFlat, -targetDist * math.cos(curAz))
+                local sideOffset = vecScale(holdRightFlat, targetDist * math.sin(curAz))
+                targetHoldPos = vecAdd(smoothedHeadPos, vecAdd(backOffset, vecAdd(sideOffset, { x = 0.0, y = 0.0, z = craneZ })))
+
+                -- Короткий киношный импульс отдачи камеры в момент попадания (0.20 с)
+                if settings.impactPunch and holdElapsed < 0.22 then
+                    local decay = math.exp(-holdElapsed * 18.0)
+                    local kick = math.sin(holdElapsed * 55.0) * 0.032 * decay
+                    targetHoldPos = vecAdd(targetHoldPos, { x = holdRightFlat.x * kick, y = holdRightFlat.y * kick, z = kick * 0.6 })
+                end
+            end
+
+            currentCamWorldPos = vecLerp(currentCamWorldPos, targetHoldPos, math.min(1.0, dt * 10.0))
+            local holdRollDeg = (settings.dutchTiltDeg or 0) * ((orbitSweepSign ~= 0.0) and orbitSweepSign or (-sideSign)) * 0.85
+            local desiredRot = applyRollToQuat(lookAtQuat(currentCamWorldPos, smoothedHeadPos), math.rad(holdRollDeg))
+            currentCamWorldRot = quatNlerp(currentCamWorldRot, desiredRot, math.min(1.0, dt * 10.0))
             applyWorldCamera(cam, currentCamWorldPos, currentCamWorldRot)
         end
 
