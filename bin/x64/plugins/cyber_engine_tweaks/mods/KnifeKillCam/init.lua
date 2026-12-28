@@ -52,6 +52,12 @@ local virtualStartPos = nil
 local virtualEndPos = nil
 local virtualFlightDuration = 0.4
 
+local projHitConfirmed = false
+local projHitElapsed = 0.0
+local activeTargetKilled = false
+local lastProjectedLethal = nil
+local pendingOnHitChecks = {} -- отложенная проверка реальной смерти через 0.06с после OnHit (когда HP уже списан!)
+
 local flightElapsed = 0.0
 local holdElapsed = 0.0
 local returnElapsed = 0.0
@@ -501,6 +507,9 @@ local function stopKillCamImmediately()
     activeProjectile = nil
     activeTarget = nil
     isVirtualBullet = false
+    projHitConfirmed = false
+    projHitElapsed = 0.0
+    activeTargetKilled = false
     virtualStartPos = nil
     virtualEndPos = nil
     virtualHitPos = nil
@@ -623,6 +632,12 @@ local function findThrowTarget(player, trackedTarget)
     target = ts:GetLookAtObject(player, true, false)
     if isValidTarget(target, false) then return target end
 
+    -- В режиме «Только смертельное попадание» НЕ захватываем случайного NPC в широком 10°-конусе,
+    -- чтобы камера не улетала при броске мимо врага!
+    if settings.targetFilter == TARGET_LETHAL then
+        return nil
+    end
+
     -- Резервный поиск ближайшего NPC в конусе ~10° от прицела (для упреждения по бегущим и бросков навесом)
     local okClosest, closestObj = pcall(function()
         local q = nil
@@ -652,6 +667,34 @@ local function findThrowTarget(player, trackedTarget)
     return nil
 end
 
+local function isTargetDeadOrDefeated(target)
+    if not target or not IsDefined(target) then return false end
+    local ok, dead = pcall(function()
+        if target:IsDead() or ScriptedPuppet.IsDefeated(target) then return true end
+        local hp = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
+        return type(hp) == "number" and hp <= 0.5
+    end)
+    return ok and dead
+end
+
+local function isAttackLethal(target, attackData)
+    local lethal = false
+    pcall(function()
+        if attackData and IsDefined(attackData) then
+            if attackData:HasFlag(hitFlag.WasKillingBlow)
+                or attackData:HasFlag(hitFlag.Kill)
+                or attackData:HasFlag(hitFlag.Defeated) then
+                lethal = true
+                return
+            end
+        end
+        if isTargetDeadOrDefeated(target) then
+            lethal = true
+        end
+    end)
+    return lethal
+end
+
 local function passesTargetFilter(target, knownLethal)
     if settings.targetFilter == TARGET_ALL then
         return true
@@ -673,18 +716,38 @@ local function passesTargetFilter(target, knownLethal)
         if knownLethal ~= nil then
             return knownLethal
         end
-        local okLethal, lethal = pcall(function()
-            local hpPct = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, true)
-            if target:IsBoss() or target:IsCharacterCyberpsycho() then
-                return hpPct <= 30.0
+        -- 1) Предпросмотр урона движка (projectionPipeline): движок считает базовый урон без стелс/крит-бонусов,
+        --    поэтому вне боя (в стелсе) учитываем реалистичный множитель ~2.2x, а в бою ~1.35x!
+        if lastProjectedLethal and (os.clock() - lastProjectedLethal.time) <= 0.85 then
+            local okHash, tHash = pcall(function() return target:GetEntityID().hash end)
+            if okHash and tHash and tHash == lastProjectedLethal.targetHash then
+                if lastProjectedLethal.willKill then return true end
+                local player = Game.GetPlayer()
+                local inStealth = player and IsDefined(player) and (not player:IsInCombat())
+                local mult = inStealth and 2.2 or 1.35
+                if lastProjectedLethal.dmg and lastProjectedLethal.curHp and lastProjectedLethal.curHp > 0 then
+                    return (lastProjectedLethal.dmg * mult) >= lastProjectedLethal.curHp
+                end
+                return false
             end
-            local rarity = target:GetNPCRarity()
-            if rarity == gamedataNPCRarity.Elite or rarity == gamedataNPCRarity.Officer or rarity == gamedataNPCRarity.MaxTac then
-                return hpPct <= 65.0
+        end
+        -- 2) Запасная оценка по реальным статам оружия и HP врага
+        local okEst, estLethal = pcall(function()
+            local sps = Game.GetStatPoolsSystem()
+            local curHp = sps:GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
+            local player = Game.GetPlayer()
+            local weapon = player and ScriptedPuppet.GetActiveWeapon(player) or nil
+            if weapon and IsDefined(weapon) and type(curHp) == "number" and curHp > 0.0 then
+                local ss = Game.GetStatsSystem()
+                local dmg = ss:GetStatValue(weapon:GetEntityID(), gamedataStatType.DamagePerHit)
+                if type(dmg) == "number" and dmg > 1.0 then
+                    local mult = (not player:IsInCombat()) and 2.4 or 1.5
+                    return (dmg * mult) >= curHp
+                end
             end
-            return true
+            return false
         end)
-        return okLethal and lethal
+        return okEst and estLethal
     end
 
     return true
@@ -838,13 +901,15 @@ local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     activeProjectile = projectile
     activeTarget = target
     isVirtualBullet = false
+    projHitConfirmed = false
+    projHitElapsed = 0.0
+    activeTargetKilled = false
     initCameraScene(cam, startPos, headPos, settings.flightSlowdown)
 end
 
--- Запуск для огнестрела (виртуальная пуля по реальному попаданию OnHit)
-local function tryStartRangedKillCam(target, evt)
+-- Запуск по реальному попаданию (проверенному после списания HP)
+local function tryStartConfirmedKillCam(target, hitPos, knownLethal)
     if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
-    if not anyRangedEnabled() then return end
     if isOverlayOpen then return end
 
     local player = Game.GetPlayer()
@@ -854,69 +919,12 @@ local function tryStartRangedKillCam(target, evt)
     if settings.holdAimToKeep and not isAimHeld() and not engineAiming then return end
 
     if not isValidTarget(target, true) then return end
-
-    local okData, attackData = pcall(function() return evt.attackData end)
-    if not okData or not attackData or not IsDefined(attackData) then return end
-
-    local okInst, isPlayerInst = pcall(function()
-        local inst = attackData:GetInstigator()
-        return inst and IsDefined(inst) and inst:IsPlayer()
-    end)
-    if not okInst or not isPlayerInst then return end
-
-    -- Исключаем быстрые взломы, эффекты, ближний бой и метательное
-    local okType, validShot = pcall(function()
-        if attackData:HasFlag(hitFlag.QuickHack) or attackData:HasFlag(hitFlag.DealNoDamage) then
-            return false
-        end
-        local atype = attackData:GetAttackType()
-        if atype == gamedataAttackType.Effect or AttackData.IsMelee(atype) then
-            return false
-        end
-        local weapon = attackData:GetWeapon()
-        if not weapon or not IsDefined(weapon) then return false end
-        if weapon:IsThrowable() then return false end
-        local rec = TweakDBInterface.GetWeaponItemRecord(ItemID.GetTDBID(weapon:GetItemID()))
-        if not rec then return false end
-        return isRangedWeaponAllowed(rec:ItemType():Type())
-    end)
-    if not okType or not validShot then return end
-
-    -- Для огнестрела мы точно знаем реальные флаги хэдшота/крита и убийства!
-    if settings.headshotOnly then
-        local okHead, isHeadOrCrit = pcall(function()
-            return attackData:HasFlag(hitFlag.Headshot)
-                or attackData:HasFlag(hitFlag.WeakspotHit)
-                or attackData:HasFlag(hitFlag.CriticalHit)
-        end)
-        if not okHead or not isHeadOrCrit then return end
-    end
-
-    local knownLethal = false
-    pcall(function()
-        local hpPct = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, true)
-        knownLethal = attackData:HasFlag(hitFlag.WasKillingBlow)
-            or attackData:HasFlag(hitFlag.Kill)
-            or attackData:HasFlag(hitFlag.Defeated)
-            or target:IsDead()
-            or target:IsDefeated()
-            or (type(hpPct) == "number" and hpPct <= 0.5)
-    end)
     if not passesTargetFilter(target, knownLethal) then return end
 
     local cam = player:GetFPPCameraComponent()
     if not cam then return end
 
     local headPos = getTargetHeadPos(target)
-    local hitPos = nil
-    pcall(function()
-        if evt and evt.hitPosition then
-            local hp = evt.hitPosition
-            if hp.x ~= 0.0 or hp.y ~= 0.0 or hp.z ~= 0.0 then
-                hitPos = { x = hp.x, y = hp.y, z = hp.z }
-            end
-        end
-    end)
     local aimFocus = headPos or hitPos
     if not aimFocus then return end
 
@@ -939,10 +947,89 @@ local function tryStartRangedKillCam(target, evt)
     virtualStartPos = startPos
     virtualHitPos = hitPos
     virtualEndPos = aimFocus
-    -- Плавный стремительный полёт пули: 0.25–0.65 сек в зависимости от дистанции
-    virtualFlightDuration = math.min(0.65, math.max(0.22, dist / 50.0))
+    -- Плавный стремительный полёт пули/доезд камеры: 0.22–0.55 сек
+    virtualFlightDuration = math.min(0.55, math.max(0.20, dist / 55.0))
 
     initCameraScene(cam, startPos, aimFocus, settings.impactSlowdown)
+end
+
+-- Фильтр OnHit: в REDengine ScriptedPuppet.OnHit срабатывает ДО списания HP,
+-- поэтому для TARGET_LETHAL мы планируем точную проверку смерти через 0.06 сек!
+local function tryStartOnHitKillCam(target, evt)
+    if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
+    if isOverlayOpen then return end
+
+    local player = Game.GetPlayer()
+    if not player or not IsDefined(player) or player:IsDead() then return end
+
+    local engineAiming = isPlayerEngineAiming(player)
+    if settings.holdAimToKeep and not isAimHeld() and not engineAiming then return end
+
+    if not isValidTarget(target, true) then return end
+
+    local okData, attackData = pcall(function() return evt.attackData end)
+    if not okData or not attackData or not IsDefined(attackData) then return end
+
+    local okInst, isPlayerInst = pcall(function()
+        local inst = attackData:GetInstigator()
+        return inst and IsDefined(inst) and inst:IsPlayer()
+    end)
+    if not okInst or not isPlayerInst then return end
+
+    -- Определяем, подходит ли оружие (разрешённый огнестрел ИЛИ брошенный нож/топор)
+    local okType, validShot = pcall(function()
+        if attackData:HasFlag(hitFlag.QuickHack) or attackData:HasFlag(hitFlag.DealNoDamage) then
+            return false
+        end
+        local atype = attackData:GetAttackType()
+        if atype == gamedataAttackType.Effect then
+            return false
+        end
+        local weapon = attackData:GetWeapon()
+        if not weapon or not IsDefined(weapon) then return false end
+        if weapon:IsThrowable() then
+            if AttackData.IsMelee(atype) then return false end
+            return settings.allWeapons or settings.allowThrowable
+        end
+        if AttackData.IsMelee(atype) then return false end
+        if not anyRangedEnabled() then return false end
+        local rec = TweakDBInterface.GetWeaponItemRecord(ItemID.GetTDBID(weapon:GetItemID()))
+        if not rec then return false end
+        return isRangedWeaponAllowed(rec:ItemType():Type())
+    end)
+    if not okType or not validShot then return end
+
+    if settings.headshotOnly then
+        local okHead, isHeadOrCrit = pcall(function()
+            return attackData:HasFlag(hitFlag.Headshot)
+                or attackData:HasFlag(hitFlag.WeakspotHit)
+                or attackData:HasFlag(hitFlag.CriticalHit)
+        end)
+        if not okHead or not isHeadOrCrit then return end
+    end
+
+    local hitPos = nil
+    pcall(function()
+        if evt and evt.hitPosition then
+            local hp = evt.hitPosition
+            if hp.x ~= 0.0 or hp.y ~= 0.0 or hp.z ~= 0.0 then
+                hitPos = { x = hp.x, y = hp.y, z = hp.z }
+            end
+        end
+    end)
+
+    local knownLethal = isAttackLethal(target, attackData)
+    if knownLethal or settings.targetFilter ~= TARGET_LETHAL then
+        tryStartConfirmedKillCam(target, hitPos, knownLethal)
+        return
+    end
+
+    -- OnHit произошёл ДО списания HP — проверяем реальную смерть через 0.06 сек!
+    table.insert(pendingOnHitChecks, {
+        due = os.clock() + 0.06,
+        target = target,
+        hitPos = hitPos,
+    })
 end
 
 -- ---------- Меню настроек на русском (Native Settings UI) ----------
@@ -1282,8 +1369,34 @@ registerForEvent("onInit", function()
         tryStartThrowableKillCam(this, eventData, nil)
     end)
 
+    -- Отслеживаем реальный движковый предпросмотр урона (projectionPipeline),
+    -- чтобы перед броском ножа точно знать, убьёт ли удар (включая элиту 100% HP и Полуоборот!)
+    ObserveAfter("DamageSystem", "ModifyHitData", function(this, hitEvent)
+        if not settings.enabled or settings.targetFilter ~= TARGET_LETHAL then return end
+        pcall(function()
+            if not hitEvent or not hitEvent.projectionPipeline then return end
+            local target = hitEvent.target
+            if not target or not IsDefined(target) or not target:IsA("NPCPuppet") then return end
+            local attackData = hitEvent.attackData
+            if not attackData or not IsDefined(attackData) then return end
+            local inst = attackData:GetInstigator()
+            if not inst or not IsDefined(inst) or not inst:IsPlayer() then return end
+            local dmg = hitEvent.attackComputed:GetTotalAttackValue(gamedataStatPoolType.Health)
+            local curHp = Game.GetStatPoolsSystem():GetStatPoolValue(target:GetEntityID(), gamedataStatPoolType.Health, false)
+            if type(dmg) == "number" and type(curHp) == "number" and curHp > 0.0 then
+                lastProjectedLethal = {
+                    targetHash = target:GetEntityID().hash,
+                    dmg = dmg,
+                    curHp = curHp,
+                    willKill = (dmg >= curHp * 0.98) or attackData:HasFlag(hitFlag.Kill),
+                    time = os.clock(),
+                }
+            end
+        end)
+    end)
+
     Observe("MeleeProjectile", "OnCollision", function(this, eventData)
-        if state ~= STATE_FOLLOW or isVirtualBullet or not activeProjectile then return end
+        if (state ~= STATE_FOLLOW and state ~= STATE_HOLD) or isVirtualBullet or not activeProjectile then return end
         local okSame, same = pcall(function()
             return this:GetEntityID().hash == activeProjectile:GetEntityID().hash
         end)
@@ -1301,17 +1414,48 @@ registerForEvent("onInit", function()
         end)
 
         if hitEnemy then
-            beginHoldPhase()
+            projHitConfirmed = true
+            projHitElapsed = 0.0
+            if state == STATE_FOLLOW then
+                beginHoldPhase()
+            end
         else
+            -- Промах (удар в стену/землю) — сразу возвращаем камеру!
             beginReturnPhase()
         end
     end)
 
-    -- Для огнестрельного оружия (пистолеты, снайперки, винтовки, дробовики, ПП)
-    -- ObserveAfter гарантирует, что урон/смерть цели уже рассчитаны движком
+    -- ObserveAfter гарантирует, что урон и смерть цели уже рассчитаны движком:
+    -- 1) Подтверждает реальную смертельность активного броска ножа (чтобы не зависать на живом враге при TARGET_LETHAL!)
+    -- 2) Запускает Kill-Cam для огнестрела и как страховка для смертельного броска ножа без предпрогноза!
     ObserveAfter("ScriptedPuppet", "OnHit", function(this, evt)
-        if (state ~= STATE_IDLE and state ~= STATE_RETURN) or not settings.enabled or not anyRangedEnabled() then return end
-        tryStartRangedKillCam(this, evt)
+        if not settings.enabled then return end
+
+        -- Если камера уже летит за ножом / держит крупный план — сверяем реальный исход удара!
+        if (state == STATE_FOLLOW or state == STATE_HOLD) and not isVirtualBullet and activeTarget and IsDefined(activeTarget) then
+            local okSame, same = pcall(function()
+                return this and IsDefined(this) and this:GetEntityID().hash == activeTarget:GetEntityID().hash
+            end)
+            if okSame and same then
+                local atk = nil
+                pcall(function() atk = evt.attackData end)
+                local okPlayerAtk, isPl = pcall(function()
+                    return atk and IsDefined(atk) and atk:GetInstigator() and atk:GetInstigator():IsPlayer()
+                end)
+                if okPlayerAtk and isPl then
+                    projHitConfirmed = true
+                    projHitElapsed = 0.0
+                    if isAttackLethal(this, atk) then
+                        activeTargetKilled = true
+                    end
+                end
+            end
+            return
+        end
+
+        if (state == STATE_IDLE or state == STATE_RETURN) then
+            tryStartOnHitKillCam(this, evt)
+        end
     end)
 
     print(MOD_NAME .. ": initialized")
@@ -1336,6 +1480,20 @@ registerForEvent("onShutdown", function()
 end)
 
 registerForEvent("onUpdate", function(delta)
+    -- Проверяем отложенные OnHit-проверки реальной смерти (т.к. OnHit срабатывает до вычитания HP!)
+    if #pendingOnHitChecks > 0 then
+        local now = os.clock()
+        for i = #pendingOnHitChecks, 1, -1 do
+            local item = pendingOnHitChecks[i]
+            if now >= item.due then
+                table.remove(pendingOnHitChecks, i)
+                if item.target and IsDefined(item.target) and isTargetDeadOrDefeated(item.target) then
+                    tryStartConfirmedKillCam(item.target, item.hitPos, true)
+                end
+            end
+        end
+    end
+
     if state == STATE_IDLE then return end
 
     local ts = Game.GetTimeSystem()
@@ -1466,6 +1624,22 @@ registerForEvent("onUpdate", function(delta)
         if holdElapsed >= settings.holdDuration then
             beginReturnPhase()
             return
+        end
+
+        -- Если выбран режим «Только смертельное попадание» — как только нож реально попал,
+        -- проверяем, погиб ли враг (убирает зависание камеры на живом враге, например при ударе рукоятью или промахе в плечо!)
+        if settings.targetFilter == TARGET_LETHAL and not isVirtualBullet then
+            if projHitConfirmed then
+                projHitElapsed = projHitElapsed + dt
+                if projHitElapsed >= 0.08 and not activeTargetKilled and not isTargetDeadOrDefeated(activeTarget) then
+                    beginReturnPhase()
+                    return
+                end
+            elseif holdElapsed >= 0.65 and not activeTargetKilled and not isTargetDeadOrDefeated(activeTarget) then
+                -- Защита на случай пролёта мимо цели рядом с головой без коллизии
+                beginReturnPhase()
+                return
+            end
         end
 
         local rawHeadPos = getTargetHeadPos(activeTarget) or virtualHitPos

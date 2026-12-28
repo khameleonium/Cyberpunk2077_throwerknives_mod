@@ -112,17 +112,17 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "1. Полуоборот")
     @runtimeProperty("ModSettings.displayName", "Включить стиль «Полуоборот»")
-    @runtimeProperty("ModSettings.description", "Ближний ударный стиль: нож выходит рукоятью вперёд и делает пол-оборота по часовой за 1.35 м. До лимита дистанции ваншотит врагов до 3 полосок (на Новичке у сильных снимает ~1.5 полосы / 50% HP), а боссам наносит повышенный урон. Бросок дальше лимита падает через 1 м и поднимает тревогу у ближайшего врага.")
+    @runtimeProperty("ModSettings.description", "Ближний ударный стиль: нож выходит рукоятью вперёд и делает пол-оборота по часовой за ~0.7 м. До лимита дистанции ваншотит врагов до 3 полосок (на Новичке у сильных снимает ~1.5 полосы / 50% HP), а боссам наносит повышенный урон. Бросок дальше лимита падает через 1 м и поднимает тревогу у ближайшего врага.")
     public let enableHalfSpin: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "1. Полуоборот")
     @runtimeProperty("ModSettings.displayName", "Дистанция полуоборота (м)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): 5.0 м. С авто-балансом: Новичок -1.0 м (4.0), Феномен +0.5 м (5.5), Легенда +1.0 м (6.0).")
+    @runtimeProperty("ModSettings.description", "Рассчитана под дистанцию способности «Рывок» (метнул → рывок → забрал нож → снова метнул!). Рекомендуется (Профи): 8.0 м. С авто-балансом: Новичок -1.5 м (6.5), Феномен +1.0 м (9.0), Легенда +2.0 м (10.0).")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "2.0")
-    @runtimeProperty("ModSettings.max", "15.0")
-    public let halfSpinMaxDist: Float = 5.0;
+    @runtimeProperty("ModSettings.max", "20.0")
+    public let halfSpinMaxDist: Float = 8.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "1. Полуоборот")
@@ -136,11 +136,11 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "1. Полуоборот")
     @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
-    @runtimeProperty("ModSettings.description", "Во сколько раз дольше тикает обычный таймер возврата (Жонглёр и подбор с тела всегда мгновенны). Рекомендуется (Профи): x3.0. С авто-балансом: Новичок x4.0, Феномен x2.5, Легенда x2.0.")
+    @runtimeProperty("ModSettings.description", "Увеличенный таймер обычного возврата мотивирует делать Рывок к телу и забирать нож вручную (Жонглёр и подбор с тела всегда мгновенны!). Рекомендуется (Профи): x4.5. С авто-балансом: Новичок x5.5, Феномен x4.0, Легенда x3.5.")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
-    @runtimeProperty("ModSettings.max", "6.0")
-    public let halfSpinCooldownMult: Float = 3.0;
+    @runtimeProperty("ModSettings.max", "10.0")
+    public let halfSpinCooldownMult: Float = 4.5;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
     @runtimeProperty("ModSettings.category", "1. Полуоборот")
@@ -268,31 +268,85 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "85")
     public let ricochetMaxAngle: Int32 = 60;
 
-    // --- 5. Баланс дальних бросков (только для «Вращательного» и «Безоборотки+») ---
+    // --- 5. Реакции врагов (баланс) ---
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Баланс дальних бросков")
-    @runtimeProperty("ModSettings.displayName", "Реакция врагов на дальние попадания")
-    @runtimeProperty("ModSettings.description", "Работает СТРОГО для стилей «Вращательное» и «Безоборотка+» (не мешает Silent Silencers на обычной Безоборотке и огнестреле). Если раненный с дальней дистанции враг выжил: на 1-м попадании он и напарники рядом оборачиваются к точке броска и появляется «глаз» (есть 2–3 с спрятаться/сменить позицию); на 2-м попадании с той же точки враг быстро раскрывает вас.")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Тревога при выживании («Вращательное» / «Безоборотка+»)")
+    @runtimeProperty("ModSettings.description", "Спецправило для дальнобойных стилей («Вращательное» и «Безоборотка+») в обход модов зрения и Silent Silencers (на обычной Безоборотке и огнестреле НЕ действует!). Если враг выжил после попадания, он 100% замечает откуда прилетело и включает поиск (пока ищет ТОЛЬКО ОН один). У вас есть 5 с (настраивается), чтобы добить его или сменить позицию — если за это время враг не убит, включается ОБЩАЯ ТРЕВОГА (бой для всех вокруг).")
     public let enableLongRangeAlert: Bool = true;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Баланс дальних бросков")
-    @runtimeProperty("ModSettings.displayName", "Дистанция срабатывания реакции (м)")
-    @runtimeProperty("ModSettings.description", "Начиная с этой дистанции выживший враг обязательно реагирует на попадание из «Вращательного» или «Безоборотки+». Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Мин. дистанция срабатывания правила (м)")
+    @runtimeProperty("ModSettings.description", "Начиная с этой дистанции выживший враг от «Вращательного» или «Безоборотки+» 100% замечает направление броска и запускает таймер общей тревоги (0 — на любой дистанции). Рекомендуется: 12 м.")
     @runtimeProperty("ModSettings.step", "1.0")
-    @runtimeProperty("ModSettings.min", "5.0")
+    @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "35.0")
     public let longRangeAlertDist: Float = 12.0;
 
     @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "5. Баланс дальних бросков")
-    @runtimeProperty("ModSettings.displayName", "Радиус реакции напарников (м)")
-    @runtimeProperty("ModSettings.description", "В каком радиусе от раненого врага его напарники тоже слышат удар, оборачиваются в сторону броска и переходят в поиск (0 — реагирует только цель). Рекомендуется: 8 м.")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Время до общей тревоги (сек)")
+    @runtimeProperty("ModSettings.description", "Сколько секунд раненный враг ищет вас в одиночку (давая шанс добить его или сменить позицию). Если по истечении таймера враг всё ещё жив — включается общая тревога и полный бой! 0 — никогда не поднимать общую тревогу, ищет только сам раненый. Рекомендуется: 5.0 с.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "15.0")
+    public let longRangeGraceSec: Float = 5.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Радиус общей тревоги (м)")
+    @runtimeProperty("ModSettings.description", "В каком радиусе вокруг выжившего врага все его товарищи (плюс система безопасности базы) поднимаются в бой по истечении 5 секунд (0 — в бой переходит только сам раненый). Рекомендуется: 20 м.")
     @runtimeProperty("ModSettings.step", "1.0")
     @runtimeProperty("ModSettings.min", "0.0")
-    @runtimeProperty("ModSettings.max", "20.0")
-    public let longRangeSquadRadius: Float = 8.0;
+    @runtimeProperty("ModSettings.max", "40.0")
+    public let longRangeSquadRadius: Float = 20.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Смещение для ухода из точки броска (м)")
+    @runtimeProperty("ModSettings.description", "Если за 5 секунд вы не убили врага, но успели отойти в тени на это расстояние, общая тревога всё равно поднимется, но враги будут штурмовать старую точку броска, а не вашу новую позицию. Рекомендуется: 5 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "1.0")
+    @runtimeProperty("ModSettings.max", "15.0")
+    public let longRangeRelocateDist: Float = 5.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Реакция свидетелей на убийство товарища")
+    @runtimeProperty("ModSettings.description", "Работает для всех стилей метания в тандеме с Silent Silencers (без перенастройки). Если враг убит ножом на глазах у рядом стоящих соратников (поле зрения ±80° без стен), они переходят в тревогу и включают режим поиска! Позиция Ви при этом НЕ раскрывается автоматически. Можно выключить в любой момент прямо во время задания.")
+    public let enableWitnessKillReaction: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Дальность видимости убийства свидетелями (м)")
+    @runtimeProperty("ModSettings.description", "На каком максимальном расстоянии соратники, смотрящие в сторону жертвы (без стен между ними), замечают её смерть от ножа и переходят в режим поиска. Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.step", "1.0")
+    @runtimeProperty("ModSettings.min", "3.0")
+    @runtimeProperty("ModSettings.max", "25.0")
+    public let witnessKillRadius: Float = 12.0;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Слышимость падения тела за спиной (м)")
+    @runtimeProperty("ModSettings.description", "На каком расстоянии соратник, стоящий спиной/боком (но без стены между вами), услышит глухой удар и падение убитого товарища. 0.0 — реагируют строго только если увидели глазами. Рекомендуется: 2.5 м.")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "0.0")
+    @runtimeProperty("ModSettings.max", "6.0")
+    public let witnessCloseHearRadius: Float = 2.5;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Свидетели подходят осмотреть тело")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): свидетель прерывает разговор/патруль и подбегает к телу товарища (а раненный с дальней дистанции делает шаг в сторону броска). ВЫКЛ: враги переходят в тревогу и осматриваются без принудительной команды движения — полезно на заданиях со строгими скриптовыми точками NPC.")
+    public let witnessMoveToBody: Bool = true;
+
+    @runtimeProperty("ModSettings.mod", "Стили метания")
+    @runtimeProperty("ModSettings.category", "5. Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.displayName", "Реакции для уличных банд и патрулей (жёлт./голуб.)")
+    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): реакции дальних бросков и свидетелей работают на ВСЕХ потенциальных врагах — включая уличные банды, патрули Баргеста в Пёсьем городе, NCPD и охрану с жёлтым/голубым маркером. ВЫКЛ: только на уже враждебных/агрессивных врагах (полезно, если на задании не хочется будить нейтральных NPC).")
+    public let reactNeutralGangsAndPatrols: Bool = true;
 }
 
 // ============================================================================
@@ -357,11 +411,56 @@ public class TTMeshHelper {
 
 public class ThrowingTechSystem extends ScriptableSystem {
     private let m_weaponRoster: wref<WeaponRosterGameController>;
+    private let m_recentProjectiles: array<wref<MeleeProjectile>>;
     private let m_previewModsApplied: Bool;
     private let m_previewWeaponID: StatsObjectID;
     private let m_previewPlayerID: StatsObjectID;
     private let m_previewWeaponMods: array<ref<gameStatModifierData>>;
     private let m_previewPlayerMod: ref<gameStatModifierData>;
+
+    public func RegisterPlayerProjectile(proj: ref<MeleeProjectile>) -> Void {
+        if !IsDefined(proj) {
+            return;
+        }
+        // Храним до 6 последних брошенных игроком снарядов (для 100% надёжного поиска в DamageSystem.ModifyHitData)
+        let pid: EntityID = proj.GetEntityID();
+        let i: Int32 = ArraySize(this.m_recentProjectiles) - 1;
+        while i >= 0 {
+            let p: ref<MeleeProjectile> = this.m_recentProjectiles[i];
+            if !IsDefined(p) || p.GetEntityID() == pid {
+                ArrayErase(this.m_recentProjectiles, i);
+            }
+            i -= 1;
+        }
+        ArrayPush(this.m_recentProjectiles, proj);
+        while ArraySize(this.m_recentProjectiles) > 6 {
+            ArrayErase(this.m_recentProjectiles, 0);
+        }
+    }
+
+    public func FindProjectileForWeapon(weapon: wref<WeaponObject>) -> ref<MeleeProjectile> {
+        let i: Int32 = ArraySize(this.m_recentProjectiles) - 1;
+        if IsDefined(weapon) {
+            let wid: EntityID = weapon.GetEntityID();
+            while i >= 0 {
+                let p: ref<MeleeProjectile> = this.m_recentProjectiles[i];
+                if IsDefined(p) && IsDefined(p.TT_GetWeapon()) && p.TT_GetWeapon().GetEntityID() == wid {
+                    return p;
+                }
+                i -= 1;
+            }
+        }
+        // Запасной вариант: самый последний брошенный игроком снаряд
+        let lastIdx: Int32 = ArraySize(this.m_recentProjectiles) - 1;
+        while lastIdx >= 0 {
+            let p: ref<MeleeProjectile> = this.m_recentProjectiles[lastIdx];
+            if IsDefined(p) {
+                return p;
+            }
+            lastIdx -= 1;
+        }
+        return null;
+    }
 
     private func OnAttach() -> Void {
         ModSettings.RegisterListenerToModifications(this);
@@ -628,9 +727,9 @@ public class ThrowingTechSystem extends ScriptableSystem {
         let v: Float = cfg.halfSpinMaxDist;
         if cfg.scaleWithCool {
             switch tier {
-                case ECoolMasteryTier.Novice: v -= 1.0; break;
-                case ECoolMasteryTier.Phenom: v += 0.5; break;
-                case ECoolMasteryTier.Legend: v += 1.0; break;
+                case ECoolMasteryTier.Novice: v -= 1.5; break;
+                case ECoolMasteryTier.Phenom: v += 1.0; break;
+                case ECoolMasteryTier.Legend: v += 2.0; break;
                 default: break;
             }
         }
@@ -943,67 +1042,232 @@ public let m_ttLongRangeHitCount: Int32;
 @addField(NPCPuppet)
 public let m_ttLastThrowOrigin: Vector4;
 
+@addField(NPCPuppet)
+public let m_ttEscalateScheduled: Bool;
+
 public class TTLongRangeAlertHelper {
-    public static func AlertSquadAround(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>, throwPos: Vector4, radius: Float, escalateCombat: Bool) -> Void {
+    // Универсальная проверка потенциального врага с учётом тумблера reactNeutralGangsAndPatrols.
+    // Исключает мирных прохожих, детей, торговцев и союзников Ви!
+    public static func IsPotentialEnemy(npc: ref<NPCPuppet>, includeNeutralAndPatrols: Bool) -> Bool {
+        if !IsDefined(npc) || npc.IsCharacterChildren() || npc.IsVendor() || ScriptedPuppet.IsFriendlyTowardsPlayer(npc) {
+            return false;
+        }
+        if !includeNeutralAndPatrols {
+            // Строгий режим (для деликатных заданий): только уже враждебные/агрессивные враги (не трогаем нейтральных и патрули)
+            return !npc.IsCrowd() && (npc.IsHostile() || npc.IsAggressive());
+        }
+        // Универсальный режим: все потенциальные враги (красные, жёлтые, голубые треугольники —
+        // банды, патрули Баргеста в Пёсьем городе, NCPD, охрана, корпораты, наёмники, миссионные враги).
+        // Важно: патрули NCPD и Баргеста (IsPrevention / IsCharacterPolice) часто имеют IsCrowd() == true!
+        if npc.IsHostile() || npc.IsAggressive() || npc.IsPrevention() || npc.IsCharacterPolice() || npc.IsCharacterGanger() {
+            return true;
+        }
+        return npc.IsEnemy();
+    }
+
+    private static func ContainsNPC(list: array<ref<NPCPuppet>>, candidate: ref<NPCPuppet>) -> Bool {
+        let candID: EntityID = candidate.GetEntityID();
+        let i: Int32 = 0;
+        while i < ArraySize(list) {
+            if list[i].GetEntityID() == candID {
+                return true;
+            }
+            i += 1;
+        }
+        return false;
+    }
+
+    // Комбинированный поиск союзников: штатный Combat squad + любые потенциальные враги рядом (если включено в настройках)
+    public static func FindNearbyAllies(centerNpc: ref<NPCPuppet>, player: ref<PlayerPuppet>, centerPos: Vector4, radius: Float, includeNeutralAndPatrols: Bool) -> array<ref<NPCPuppet>> {
+        let result: array<ref<NPCPuppet>>;
+        if radius <= 0.1 || !IsDefined(centerNpc) || !IsDefined(player) {
+            return result;
+        }
+        let radSq: Float = radius * radius;
+
+        // 1) Боевой отряд (миссионные враги и активные группы)
+        let squadMembers: array<wref<Entity>>;
+        if AISquadHelper.GetSquadmates(centerNpc, squadMembers) {
+            let s: Int32 = 0;
+            while s < ArraySize(squadMembers) {
+                let ally = squadMembers[s] as NPCPuppet;
+                if IsDefined(ally) && ally != centerNpc && !ally.IsDead() && !ScriptedPuppet.IsDefeated(ally)
+                    && TTLongRangeAlertHelper.IsPotentialEnemy(ally, includeNeutralAndPatrols)
+                {
+                    if Vector4.DistanceSquared(ally.GetWorldPosition(), centerPos) <= radSq {
+                        if !TTLongRangeAlertHelper.ContainsNPC(result, ally) {
+                            ArrayPush(result, ally);
+                        }
+                    }
+                }
+                s += 1;
+            }
+        }
+
+        // 2) Уличные банды, патрули Пёсьего города (Баргест), NCPD и охрана (даже без Combat squad и с IsCrowd == true!)
+        let ts: ref<TargetingSystem> = GameInstance.GetTargetingSystem(player.GetGame());
+        if IsDefined(ts) {
+            let q: TargetSearchQuery;
+            q.testedSet = TargetingSet.Complete;
+            q.maxDistance = 85.0;
+            q.ignoreInstigator = true;
+            let parts: array<TS_TargetPartInfo>;
+            ts.GetTargetParts(player, q, parts);
+
+            let p: Int32 = 0;
+            while p < ArraySize(parts) {
+                let comp: wref<TargetingComponent> = TS_TargetPartInfo.GetComponent(parts[p]);
+                if IsDefined(comp) {
+                    let ally = comp.GetEntity() as NPCPuppet;
+                    if IsDefined(ally) && ally != centerNpc && !ally.IsDead() && !ScriptedPuppet.IsDefeated(ally)
+                        && TTLongRangeAlertHelper.IsPotentialEnemy(ally, includeNeutralAndPatrols)
+                    {
+                        if Vector4.DistanceSquared(ally.GetWorldPosition(), centerPos) <= radSq {
+                            let notEnemiesToEachOther: Bool = NotEquals(GameObject.GetAttitudeTowards(ally, centerNpc), EAIAttitude.AIA_Hostile);
+                            if notEnemiesToEachOther && !TTLongRangeAlertHelper.ContainsNPC(result, ally) {
+                                ArrayPush(result, ally);
+                            }
+                        }
+                    }
+                }
+                p += 1;
+            }
+        }
+        return result;
+    }
+
+    // Принудительный перевод в режим тревоги/поиска
+    public static func ForceAlertState(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>, makeHostile: Bool) -> Void {
+        if !IsDefined(npc) || !IsDefined(player) || npc.IsDead() || ScriptedPuppet.IsDefeated(npc) {
+            return;
+        }
+        if makeHostile && !npc.IsCharacterPolice() && !npc.IsPrevention() {
+            GameObject.ChangeAttitudeToHostile(npc, player);
+        }
+        let hls: gamedataNPCHighLevelState = npc.GetHighLevelStateFromBlackboard();
+        if Equals(hls, gamedataNPCHighLevelState.Relaxed) {
+            NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Alerted);
+        }
+        NPCStatesComponent.AlertPuppet(npc);
+    }
+
+    // Команда осмотра/поворота к точке интереса
+    public static func SendInvestigateCommand(npc: ref<NPCPuppet>, destPos: Vector4, facePos: Vector4, stopDist: Float, runToPoint: Bool) -> Void {
+        if !IsDefined(npc) || npc.IsDead() || ScriptedPuppet.IsDefeated(npc) {
+            return;
+        }
+        if Equals(npc.GetHighLevelStateFromBlackboard(), gamedataNPCHighLevelState.Combat) {
+            return;
+        }
+        let aiComp: ref<AIHumanComponent> = npc.GetAIControllerComponent();
+        if !IsDefined(aiComp) {
+            return;
+        }
+        let destWP: WorldPosition;
+        WorldPosition.SetVector4(destWP, destPos);
+        let destSpec: AIPositionSpec;
+        AIPositionSpec.SetWorldPosition(destSpec, destWP);
+
+        let faceWP: WorldPosition;
+        WorldPosition.SetVector4(faceWP, facePos);
+        let faceSpec: AIPositionSpec;
+        AIPositionSpec.SetWorldPosition(faceSpec, faceWP);
+
+        let cmd = new AIMoveToCommand();
+        cmd.movementTarget = destSpec;
+        cmd.facingTarget = faceSpec;
+        cmd.ignoreNavigation = false;
+        cmd.desiredDistanceFromTarget = stopDist;
+        cmd.movementType = runToPoint ? moveMovementType.Run : moveMovementType.Walk;
+        cmd.finishWhenDestinationReached = true;
+        cmd.removeAfterCombat = true;
+        aiComp.SendCommand(cmd);
+    }
+
+    public static func AlertSquadAround(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>, targetPos: Vector4, radius: Float, escalateCombat: Bool, includeNeutralAndPatrols: Bool, allowMoveCmd: Bool) -> Void {
         if radius <= 0.1 || !IsDefined(npc) || !IsDefined(player) {
             return;
         }
-        let squad: ref<SquadMemberBaseComponent> = npc.GetSquadMemberComponent();
-        if !IsDefined(squad) {
-            return;
-        }
-        let squadInterface: ref<SquadScriptInterface> = new SquadScriptInterface();
-        if !squad.GetSquadInterface(squadInterface) {
+        let npcPos: Vector4 = npc.GetWorldPosition();
+        let allies: array<ref<NPCPuppet>> = TTLongRangeAlertHelper.FindNearbyAllies(npc, player, npcPos, radius, includeNeutralAndPatrols);
+        if ArraySize(allies) == 0 {
             return;
         }
         let broadcaster: ref<StimBroadcasterComponent> = player.GetStimBroadcasterComponent();
-        if !IsDefined(broadcaster) {
-            return;
-        }
         let invData: stimInvestigateData;
-        invData.distrationPoint = throwPos;
+        invData.distrationPoint = targetPos;
         invData.attackInstigator = player;
-        invData.attackInstigatorPosition = throwPos;
+        invData.attackInstigatorPosition = targetPos;
         invData.revealsInstigatorPosition = escalateCombat;
 
-        let npcPos: Vector4 = npc.GetWorldPosition();
-        let radSq: Float = radius * radius;
-        let members: array<wref<Entity>> = squadInterface.ListMembersWeak();
         let i: Int32 = 0;
-        while i < ArraySize(members) {
-            let ally = members[i] as NPCPuppet;
-            if IsDefined(ally) && ally != npc && !ally.IsDead() && !ScriptedPuppet.IsDefeated(ally) {
-                if Vector4.DistanceSquared(ally.GetWorldPosition(), npcPos) <= radSq {
-                    NPCStatesComponent.AlertPuppet(ally);
-                    broadcaster.SendDrirectStimuliToTarget(
-                        player,
-                        escalateCombat ? gamedataStimType.Combat : gamedataStimType.ProjectileDistraction,
-                        ally,
-                        invData
-                    );
+        while i < ArraySize(allies) {
+            let ally: ref<NPCPuppet> = allies[i];
+            if escalateCombat {
+                GameObject.ChangeAttitudeToHostile(ally, player);
+                NPCPuppet.ChangeHighLevelState(ally, gamedataNPCHighLevelState.Combat);
+                let allyTT: ref<TargetTrackerComponent> = ally.GetTargetTrackerComponent();
+                if IsDefined(allyTT) {
+                    allyTT.AddThreat(player, true, targetPos, 1.0, -1.0, false);
+                }
+                if IsDefined(broadcaster) {
+                    broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.Combat, ally, invData);
+                }
+            } else {
+                TTLongRangeAlertHelper.ForceAlertState(ally, player, true);
+                if IsDefined(broadcaster) {
+                    broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.ProjectileDistraction, ally, invData);
+                }
+                if allowMoveCmd {
+                    let allyPos: Vector4 = ally.GetWorldPosition();
+                    let toThrow: Vector4 = targetPos - allyPos;
+                    toThrow.Z = 0.0;
+                    let stepPos: Vector4 = allyPos;
+                    let flatDist: Float = Vector4.Length(toThrow);
+                    if flatDist > 1.5 {
+                        let advance: Float = MinF(flatDist - 1.5, 10.0);
+                        stepPos = allyPos + Vector4.Normalize(toThrow) * advance;
+                    }
+                    TTLongRangeAlertHelper.SendInvestigateCommand(ally, stepPos, targetPos, 1.5, true);
                 }
             }
             i += 1;
         }
     }
 
+    // Этап 1: Попадание «Вращательным» или «Безобороткой+» — враг 100% замечает откуда прилетело
+    // и ищет ТОЛЬКО ОН ОДИН в течение graceSec (5 с). Напарников пока НЕ будим!
     public static func TriggerLongRangeReaction(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>, throwPos: Vector4, squadRadius: Float, fromButtStunEnd: Bool) -> Void {
         if !IsDefined(npc) || !IsDefined(player) || npc.IsDead() || ScriptedPuppet.IsDefeated(npc) {
             return;
         }
-        if npc.IsCrowd() || ScriptedPuppet.IsFriendlyTowardsPlayer(npc) {
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(npc.GetGame());
+        let includeNeutral: Bool = true;
+        let allowMove: Bool = true;
+        let graceSec: Float = 5.0;
+        let relocateDist: Float = 5.0;
+        if IsDefined(sys) {
+            let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
+            if !cfg.enabled || !cfg.enableLongRangeAlert {
+                return;
+            }
+            includeNeutral = cfg.reactNeutralGangsAndPatrols;
+            allowMove = cfg.witnessMoveToBody;
+            graceSec = cfg.longRangeGraceSec;
+            relocateDist = cfg.longRangeRelocateDist;
+            squadRadius = cfg.longRangeSquadRadius;
+        }
+        if !TTLongRangeAlertHelper.IsPotentialEnemy(npc, includeNeutral) {
             return;
         }
 
-        let movedAway: Bool = npc.m_ttLongRangeHitCount > 0 && Vector4.Distance(throwPos, npc.m_ttLastThrowOrigin) >= 5.0;
         npc.m_ttLongRangeHitCount += 1;
         npc.m_ttLastThrowOrigin = throwPos;
 
-        NPCStatesComponent.AlertPuppet(npc);
+        // В обход модов зрения/скрытности: сам раненый враг 100% переходит в тревогу и направляется к точке броска!
+        TTLongRangeAlertHelper.ForceAlertState(npc, player, true);
 
         let npcSense: ref<SenseComponent> = npc.GetSensesComponent();
-        let playerSense: ref<SenseComponent> = player.GetSensesComponent();
-        let isVisible: Bool = IsDefined(npcSense) && npcSense.IsAgentVisible(player);
         let broadcaster: ref<StimBroadcasterComponent> = player.GetStimBroadcasterComponent();
 
         let invData: stimInvestigateData;
@@ -1012,48 +1276,213 @@ public class TTLongRangeAlertHelper {
         invData.attackInstigatorPosition = throwPos;
         invData.revealsInstigatorPosition = false;
 
-        if npc.m_ttLongRangeHitCount == 1 || fromButtStunEnd || (movedAway && !isVisible) {
-            // 1-е попадание (или игрок грамотно сменил позицию в стелсе):
-            // враг разворачивается строго в сторону броска, появляется «глаз» (2–3 с чтобы спрятаться)
-            if IsDefined(broadcaster) {
-                broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.ProjectileDistraction, npc, invData);
-                broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.SoundDistraction, npc, invData);
-            }
-            if IsDefined(npcSense) && IsDefined(playerSense) {
-                let bump: Float = fromButtStunEnd ? (isVisible ? 35.0 : 15.0) : 35.0;
-                npcSense.AddDetection(playerSense, bump);
-            }
-            TTLongRangeAlertHelper.AlertSquadAround(npc, player, throwPos, squadRadius, false);
-        } else {
-            // 2-е+ попадание подряд по уже настороженному врагу с той же точки (или на виду):
-            // резкий скачок «глаза» и эскалация в бой!
-            let escalateCombat: Bool = false;
-            if IsDefined(npcSense) && IsDefined(playerSense) {
-                npcSense.AddDetection(playerSense, 68.0);
-                if npcSense.GetDetection(player.GetEntityID()) >= 95.0 || npc.m_ttLongRangeHitCount >= 3 {
-                    escalateCombat = true;
-                }
-            } else {
-                escalateCombat = true;
-            }
-
-            if escalateCombat {
-                invData.revealsInstigatorPosition = true;
-                let tt: ref<TargetTrackingExtension>;
-                if TargetTrackingExtension.Get(npc, tt) {
-                    tt.AddThreat(player, true, throwPos, 0.0, -1.0, false);
-                }
-                if IsDefined(broadcaster) {
-                    broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.Combat, npc, invData);
-                }
-                TTLongRangeAlertHelper.AlertSquadAround(npc, player, throwPos, squadRadius, true);
-            } else {
-                if IsDefined(broadcaster) {
-                    broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.ProjectileDistraction, npc, invData);
-                }
-                TTLongRangeAlertHelper.AlertSquadAround(npc, player, throwPos, squadRadius, false);
-            }
+        if IsDefined(broadcaster) {
+            broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.ProjectileDistraction, npc, invData);
+            broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.SoundDistraction, npc, invData);
         }
+        if IsDefined(npcSense) {
+            npcSense.SetDetectionMultiplier(player.GetEntityID(), 3.0);
+        }
+
+        // Раненый враг бежит/выдвигается прямо в сторону точки броска (напарники в первые 5 с НЕ уведомляются!)
+        if allowMove {
+            let npcPos: Vector4 = npc.GetWorldPosition();
+            let toThrow: Vector4 = throwPos - npcPos;
+            toThrow.Z = 0.0;
+            let stepPos: Vector4 = npcPos;
+            let flatDist: Float = Vector4.Length(toThrow);
+            if flatDist > 1.5 {
+                let advance: Float = MinF(flatDist - 1.5, 16.0);
+                stepPos = npcPos + Vector4.Normalize(toThrow) * advance;
+            }
+            TTLongRangeAlertHelper.SendInvestigateCommand(npc, stepPos, throwPos, 1.5, true);
+        }
+
+        // Запускаем 5-секундный таймер общей тревоги (если враг не будет убит за это время — поднимет всех!)
+        if graceSec > 0.05 && !npc.m_ttEscalateScheduled {
+            npc.m_ttEscalateScheduled = true;
+            let escCb = new TTLongRangeEscalateCallback();
+            escCb.target = npc;
+            escCb.player = player;
+            escCb.throwPos = throwPos;
+            escCb.squadRadius = squadRadius;
+            escCb.relocateDist = relocateDist;
+            GameInstance.GetDelaySystem(npc.GetGame()).DelayCallback(escCb, graceSec, true);
+        }
+    }
+
+    // Этап 2: Прошло 5 секунд — если раненый враг НЕ был убит, включается ОБЩАЯ ТРЕВОГА (полное обнаружение/бой)!
+    public static func TriggerGeneralAlarm(npc: ref<NPCPuppet>, player: ref<PlayerPuppet>, throwPos: Vector4, squadRadius: Float, relocateDist: Float) -> Void {
+        if !IsDefined(npc) {
+            return;
+        }
+        npc.m_ttEscalateScheduled = false;
+
+        // Игрок успел добить или нейтрализовать врага за 5 секунд — стелс спасён, общая тревога НЕ поднимается!
+        if !IsDefined(player) || player.IsDead() || npc.IsDead() || ScriptedPuppet.IsDefeated(npc) {
+            return;
+        }
+
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(npc.GetGame());
+        let includeNeutral: Bool = true;
+        let allowMove: Bool = true;
+        if IsDefined(sys) {
+            let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
+            if !cfg.enabled || !cfg.enableLongRangeAlert || cfg.longRangeGraceSec <= 0.05 {
+                return;
+            }
+            includeNeutral = cfg.reactNeutralGangsAndPatrols;
+            allowMove = cfg.witnessMoveToBody;
+            squadRadius = cfg.longRangeSquadRadius;
+            relocateDist = cfg.longRangeRelocateDist;
+        }
+
+        let npcSense: ref<SenseComponent> = npc.GetSensesComponent();
+        let isVisible: Bool = IsDefined(npcSense) && npcSense.IsAgentVisible(player);
+        let playerNow: Vector4 = player.GetWorldPosition();
+        let relocated: Bool = Vector4.Distance(playerNow, throwPos) >= relocateDist && !isVisible;
+        // Если игрок не ушёл в тень — враги получают точную текущую позицию Ви; если сместился — штурмуют точку броска в полном бою!
+        let alarmPos: Vector4 = relocated ? throwPos : playerNow;
+
+        let broadcaster: ref<StimBroadcasterComponent> = player.GetStimBroadcasterComponent();
+        let combatInv: stimInvestigateData;
+        combatInv.distrationPoint = alarmPos;
+        combatInv.attackInstigator = player;
+        combatInv.attackInstigatorPosition = alarmPos;
+        combatInv.revealsInstigatorPosition = !relocated;
+
+        // 1) Сам выживший враг переходит в полный бой (в обход EnemyVision и SilentSilencers!)
+        GameObject.ChangeAttitudeToHostile(npc, player);
+        NPCPuppet.ChangeHighLevelState(npc, gamedataNPCHighLevelState.Combat);
+        let tt: ref<TargetTrackerComponent> = npc.GetTargetTrackerComponent();
+        if IsDefined(tt) {
+            tt.AddThreat(player, true, alarmPos, 1.0, -1.0, false);
+        }
+        if IsDefined(broadcaster) {
+            broadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.Combat, npc, combatInv);
+        }
+        // Если локация подключена к системе безопасности — поднимаем общую тревогу базы!
+        if IsDefined(npc.GetSecuritySystem()) {
+            npc.TriggerSecuritySystemNotification(alarmPos, player, ESecurityNotificationType.COMBAT, gamedataStimType.Combat);
+        }
+
+        // 2) Все товарищи в радиусе общей тревоги также переходят в бой!
+        TTLongRangeAlertHelper.AlertSquadAround(npc, player, alarmPos, squadRadius, true, includeNeutral, allowMove);
+    }
+
+    public static func TriggerWitnessKillReaction(victim: ref<NPCPuppet>, player: ref<PlayerPuppet>, fallbackPos: Vector4, radius: Float) -> Void {
+        if radius <= 0.5 || !IsDefined(victim) || !IsDefined(player) {
+            return;
+        }
+        // Срабатывает только если цель действительно погибла или нейтрализована
+        if !victim.IsDead() && !ScriptedPuppet.IsDefeated(victim) {
+            return;
+        }
+        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(victim.GetGame());
+        let includeNeutral: Bool = true;
+        let hearRadius: Float = 2.5;
+        let moveToBody: Bool = true;
+        if IsDefined(sys) {
+            let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
+            if !cfg.enabled || !cfg.enableWitnessKillReaction {
+                return;
+            }
+            includeNeutral = cfg.reactNeutralGangsAndPatrols;
+            hearRadius = cfg.witnessCloseHearRadius;
+            moveToBody = cfg.witnessMoveToBody;
+        }
+        if !TTLongRangeAlertHelper.IsPotentialEnemy(victim, includeNeutral) {
+            return;
+        }
+
+        let victimPos: Vector4 = victim.GetWorldPosition();
+        if Vector4.IsZero(victimPos) {
+            victimPos = fallbackPos;
+        }
+
+        let allies: array<ref<NPCPuppet>> = TTLongRangeAlertHelper.FindNearbyAllies(victim, player, victimPos, radius, includeNeutral);
+        if ArraySize(allies) == 0 {
+            return;
+        }
+
+        let victimMid: Vector4 = victimPos + new Vector4(0.0, 0.0, 1.15, 0.0);
+        let sqs: ref<SpatialQueriesSystem> = GameInstance.GetSpatialQueriesSystem(victim.GetGame());
+        let victimBroadcaster: ref<StimBroadcasterComponent> = victim.GetStimBroadcasterComponent();
+        let playerBroadcaster: ref<StimBroadcasterComponent> = player.GetStimBroadcasterComponent();
+
+        let bodyInv: stimInvestigateData;
+        bodyInv.distrationPoint = victimPos;
+        bodyInv.attackInstigator = player;
+        bodyInv.victimEntity = victim;
+        bodyInv.revealsInstigatorPosition = false;
+
+        let soundInv: stimInvestigateData;
+        soundInv.distrationPoint = victimPos;
+        soundInv.revealsInstigatorPosition = false;
+
+        let i: Int32 = 0;
+        while i < ArraySize(allies) {
+            let ally: ref<NPCPuppet> = allies[i];
+            if NotEquals(ally.GetHighLevelStateFromBlackboard(), gamedataNPCHighLevelState.Combat) {
+                let allyPos: Vector4 = ally.GetWorldPosition();
+                let dist: Float = Vector4.Distance(allyPos, victimPos);
+                let allyEye: Vector4 = allyPos + new Vector4(0.0, 0.0, 1.55, 0.0);
+                let tr: TraceResult;
+                let clearLOS: Bool = !IsDefined(sqs)
+                    || !sqs.SyncRaycastByCollisionGroup(allyEye, victimMid, n"Static", tr, false, false);
+
+                let noticed: Bool = false;
+                if clearLOS {
+                    if hearRadius > 0.05 && dist <= hearRadius {
+                        // Впритык (<= hearRadius): услышал глухой удар и падение тела прямо рядом
+                        noticed = true;
+                    } else {
+                        let allySense: ref<SenseComponent> = ally.GetSensesComponent();
+                        if IsDefined(allySense) && allySense.IsAgentVisible(victim) {
+                            noticed = true;
+                        } else {
+                            // Поле зрения ~160° (±80°) по направлению взгляда товарища
+                            let toVictim: Vector4 = victimPos - allyPos;
+                            toVictim.Z = 0.0;
+                            if Vector4.Length(toVictim) > 0.05 {
+                                let fwd: Vector4 = ally.GetWorldForward();
+                                fwd.Z = 0.0;
+                                if Vector4.Length(fwd) > 0.05 {
+                                    if Vector4.Dot(Vector4.Normalize(fwd), Vector4.Normalize(toVictim)) >= 0.17 {
+                                        noticed = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if noticed {
+                    TTLongRangeAlertHelper.ForceAlertState(ally, player, true);
+                    if IsDefined(victimBroadcaster) {
+                        victimBroadcaster.SendDrirectStimuliToTarget(victim, gamedataStimType.DeadBody, ally, bodyInv);
+                    }
+                    if IsDefined(playerBroadcaster) {
+                        playerBroadcaster.SendDrirectStimuliToTarget(player, gamedataStimType.SoundDistraction, ally, soundInv);
+                    }
+                    if moveToBody {
+                        TTLongRangeAlertHelper.SendInvestigateCommand(ally, victimPos, victimPos, 1.8, true);
+                    }
+                }
+            }
+            i += 1;
+        }
+    }
+}
+
+public class TTWitnessKillCallback extends DelayCallback {
+    public let victim: wref<NPCPuppet>;
+    public let player: wref<PlayerPuppet>;
+    public let hitPos: Vector4;
+    public let radius: Float;
+
+    public func Call() -> Void {
+        TTLongRangeAlertHelper.TriggerWitnessKillReaction(this.victim, this.player, this.hitPos, this.radius);
     }
 }
 
@@ -1065,6 +1494,18 @@ public class TTLongRangeAlertCallback extends DelayCallback {
 
     public func Call() -> Void {
         TTLongRangeAlertHelper.TriggerLongRangeReaction(this.target, this.player, this.throwPos, this.squadRadius, false);
+    }
+}
+
+public class TTLongRangeEscalateCallback extends DelayCallback {
+    public let target: wref<NPCPuppet>;
+    public let player: wref<PlayerPuppet>;
+    public let throwPos: Vector4;
+    public let squadRadius: Float;
+    public let relocateDist: Float;
+
+    public func Call() -> Void {
+        TTLongRangeAlertHelper.TriggerGeneralAlarm(this.target, this.player, this.throwPos, this.squadRadius, this.relocateDist);
     }
 }
 
@@ -1673,6 +2114,17 @@ public let m_ttButtImpactProcessed: Bool;
 public let m_ttAlertScheduled: Bool;
 
 @addField(MeleeProjectile)
+public let m_ttWitnessScheduled: Bool;
+
+@addField(MeleeProjectile)
+public let m_ttLongRangeScheduled: Bool;
+
+@addMethod(MeleeProjectile)
+public func TT_GetWeapon() -> wref<GameObject> {
+    return this.m_weapon;
+}
+
+@addField(MeleeProjectile)
 public let m_ttCooldownModified: Bool;
 
 @addField(MeleeProjectile)
@@ -1821,6 +2273,8 @@ private func TT_SetupLaunchPhysics(eventData: ref<gameprojectileShootEvent>) -> 
     this.m_ttButtHit = false;
     this.m_ttButtImpactProcessed = false;
     this.m_ttAlertScheduled = false;
+    this.m_ttWitnessScheduled = false;
+    this.m_ttLongRangeScheduled = false;
     this.m_ttLaunchToken += 1;
     if this.m_ttDespawnScheduled {
         GameInstance.GetDelaySystem(this.GetGame()).CancelCallback(this.m_ttDespawnDelayID);
@@ -1893,6 +2347,8 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
     this.m_ttButtHit = false;
     this.m_ttButtImpactProcessed = false;
     this.m_ttAlertScheduled = false;
+    this.m_ttWitnessScheduled = false;
+    this.m_ttLongRangeScheduled = false;
     this.m_ttLaunchToken += 1;
     if this.m_ttDespawnScheduled {
         GameInstance.GetDelaySystem(this.GetGame()).CancelCallback(this.m_ttDespawnDelayID);
@@ -1908,6 +2364,7 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
         let weapon = eventData.weapon as WeaponObject;
         let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
         if IsDefined(sys) {
+            sys.RegisterPlayerProjectile(this);
             this.m_ttTier = sys.GetCoolTier(player);
             if sys.IsKnifeWeapon(weapon) {
                 // Стили метания применяются строго только к ножам (Wea_Knife)
@@ -1994,7 +2451,9 @@ protected cb func OnTick(eventData: ref<gameprojectileTickEvent>) -> Bool {
     if Vector4.IsZero(this.m_ttFirstTickPos) {
         this.m_ttFirstTickPos = curPos;
         this.m_ttLastPos = curPos;
-        this.m_ttTraveledDist = 0.0;
+        // Учитываем путь от точки вылета до первого тика (без обрезки на 2 м, т.к. нож летит ~35 м/с!)
+        let initStep: Float = !Vector4.IsZero(this.m_ttLaunchPos) ? Vector4.Distance(this.m_ttLaunchPos, curPos) : 0.0;
+        this.m_ttTraveledDist = (initStep > 0.002 && initStep < 15.0) ? initStep : 0.0;
     } else {
         let stepVec: Vector4 = curPos - this.m_ttLastPos;
         let stepLen: Float = Vector4.Length(stepVec);
@@ -2007,10 +2466,15 @@ protected cb func OnTick(eventData: ref<gameprojectileTickEvent>) -> Bool {
     }
 
     if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
-        let halfSpinDist: Float = 1.35;
-        let spinDeg: Float = ClampF((this.m_ttTraveledDist / halfSpinDist) * 180.0, 0.0, 180.0);
-        let angleDeg: Float = -180.0 - spinDeg;
-        TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, angleDeg);
+        // Быстрый полуоборот (180° по часовой за 0.55 м): нож успевает полностью развернуться остриём вперёд!
+        let halfSpinDist: Float = 0.55;
+        if this.m_ttDropped || this.m_ttTraveledDist >= halfSpinDist {
+            TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
+        } else {
+            let spinDeg: Float = ClampF((this.m_ttTraveledDist / halfSpinDist) * 180.0, 0.0, 180.0);
+            let angleDeg: Float = -180.0 - spinDeg;
+            TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, angleDeg);
+        }
 
         if !this.m_ttDropped {
             let maxD: Float = this.m_ttHalfSpinMaxDist > 0.5 ? this.m_ttHalfSpinMaxDist : 5.0;
@@ -2060,19 +2524,35 @@ protected cb func OnCollision(eventData: ref<gameprojectileHitEvent>) -> Bool {
         }
     }
 
-    if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) && this.m_ttDropped && !this.m_ttAlertScheduled {
-        this.m_ttAlertScheduled = true;
-        let player = this.m_user as PlayerPuppet;
-        if IsDefined(player) && ArraySize(eventData.hitInstances) > 0 {
-            let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
-            let delaySec: Float = IsDefined(sys) ? sys.GetHalfSpinAlertDelay() : 2.0;
-            let cb = new TTHalfSpinDropAlertCallback();
-            cb.dropPos = eventData.hitInstances[0].position;
-            cb.player = player;
-            GameInstance.GetDelaySystem(this.GetGame()).DelayCallback(cb, delaySec, true);
+    if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
+        if this.m_ttDropped && !this.m_ttAlertScheduled {
+            this.m_ttAlertScheduled = true;
+            let player = this.m_user as PlayerPuppet;
+            if IsDefined(player) && ArraySize(eventData.hitInstances) > 0 {
+                let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+                let delaySec: Float = IsDefined(sys) ? sys.GetHalfSpinAlertDelay() : 2.0;
+                let cb = new TTHalfSpinDropAlertCallback();
+                cb.dropPos = eventData.hitInstances[0].position;
+                cb.player = player;
+                GameInstance.GetDelaySystem(this.GetGame()).DelayCallback(cb, delaySec, true);
+            }
         }
     }
-    return wrappedMethod(eventData);
+
+    let ret: Bool = wrappedMethod(eventData);
+
+    // Мгновенно выравниваем 3D-модель ножа строго ОСТРИЁМ ВПЕРЁД (0°) при втыкании:
+    // 1) Во «Вращательном» — если засчитано попадание остриём (не рукоятью!) и нож остановился/воткнулся
+    // 2) В «Полуобороте» — при любом столкновении/падении, чтобы никогда не втыкался рукоятью!
+    if ArraySize(this.m_ttMeshSnapshots) > 0 {
+        if Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) {
+            TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
+        } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) && !this.m_ttButtHit && this.m_projectileStopped {
+            TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
+        }
+    }
+
+    return ret;
 }
 
 @wrapMethod(MeleeProjectile)
@@ -2086,6 +2566,11 @@ public func TryToReleaseProjectile() -> Void {
     if this.m_ttDespawnScheduled {
         GameInstance.GetDelaySystem(this.GetGame()).CancelCallback(this.m_ttDespawnDelayID);
         this.m_ttDespawnScheduled = false;
+    }
+    // Сбрасываем поворот меша в исходное положение перед возвратом в ObjectPoolSystem,
+    // чтобы следующий бросок из пула всегда стартовал с чистой ванильной ориентацией!
+    if ArraySize(this.m_ttMeshSnapshots) > 0 {
+        TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, 0.0);
     }
     this.TT_ResetCooldownModifier();
     wrappedMethod();
@@ -2108,26 +2593,89 @@ protected cb func OnStatPoolMaxValueReached(value: Float) -> Bool {
 
 @wrapMethod(DamageSystem)
 private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
-    let proj = hitEvent.attackData.GetSource() as MeleeProjectile;
     let npc = hitEvent.target as NPCPuppet;
+    let instPlayer = hitEvent.attackData.GetInstigator() as PlayerPuppet;
+    let weapon: ref<WeaponObject> = hitEvent.attackData.GetWeapon();
+    let isThrownAtk: Bool = AttackData.IsThrown(hitEvent.attackData.GetAttackType());
+    let proj = hitEvent.attackData.GetSource() as MeleeProjectile;
 
-    if IsDefined(proj) && IsDefined(npc) && (NotEquals(proj.m_ttStyle, EThrowingStyle.Standard) || proj.m_ttIsAxeRule) {
-        let game: GameInstance = npc.GetGame();
-        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(game);
-        let hitDist: Float = proj.m_ttTraveledDist > 0.2
-            ? proj.m_ttTraveledDist
-            : Vector4.Distance(proj.m_ttLaunchPos, hitEvent.hitPosition);
+    let game: GameInstance;
+    let sys: ref<ThrowingTechSystem>;
+    if IsDefined(npc) {
+        game = npc.GetGame();
+        sys = ThrowingTechSystem.Get(game);
+    }
 
-        if Equals(proj.m_ttStyle, EThrowingStyle.HalfSpin) {
-            let maxD: Float = proj.m_ttHalfSpinMaxDist > 0.5 ? proj.m_ttHalfSpinMaxDist : 5.0;
-            if proj.m_ttDropped || hitDist > (maxD + 0.25) {
+    // Надёжный поиск активного MeleeProjectile: в 2.x GetSource() может вернуть WeaponObject/PlayerPuppet,
+    // поэтому при isThrownAtk берём последний брошенный игроком снаряд для этого ножа!
+    if !IsDefined(proj) && !hitEvent.projectionPipeline && isThrownAtk && IsDefined(instPlayer) && IsDefined(sys) {
+        proj = sys.FindProjectileForWeapon(weapon);
+    }
+
+    // 1) Реакция свидетелей на убийство товарища метательным ножом/топором (ТОЛЬКО для реальных ударов, НЕ projectionPipeline!)
+    if !hitEvent.projectionPipeline && isThrownAtk && IsDefined(npc) && IsDefined(instPlayer) && IsDefined(sys) {
+        let alreadyWitness: Bool = IsDefined(proj) && proj.m_ttWitnessScheduled;
+        if !alreadyWitness {
+            let wCfg: ref<ThrowingTechConfig> = sys.GetConfig();
+            if wCfg.enabled && wCfg.enableWitnessKillReaction && (sys.IsKnifeWeapon(weapon) || sys.IsAxeWeapon(weapon)) {
+                if IsDefined(proj) {
+                    proj.m_ttWitnessScheduled = true;
+                }
+                let wCb = new TTWitnessKillCallback();
+                wCb.victim = npc;
+                wCb.player = instPlayer;
+                wCb.hitPos = hitEvent.hitPosition;
+                wCb.radius = wCfg.witnessKillRadius;
+                // Небольшая задержка 0.18 с, чтобы движок засчитал смерть/падение цели
+                GameInstance.GetDelaySystem(game).DelayCallback(wCb, 0.18, true);
+            }
+        }
+    }
+
+    // Определяем стиль и дистанцию (работает и через proj, и через резервный запрос к ThrowingTechSystem!)
+    let activeStyle: EThrowingStyle = EThrowingStyle.Standard;
+    let isAxeRule: Bool = false;
+    let activeTier: ECoolMasteryTier = ECoolMasteryTier.Pro;
+    let launchOrigin: Vector4 = IsDefined(instPlayer) ? instPlayer.GetWorldPosition() : new Vector4(0.0, 0.0, 0.0, 0.0);
+    let hitDist: Float = IsDefined(npc) && IsDefined(instPlayer)
+        ? Vector4.Distance(instPlayer.GetWorldPosition(), npc.GetWorldPosition())
+        : 0.0;
+
+    if IsDefined(proj) {
+        activeStyle = proj.m_ttStyle;
+        isAxeRule = proj.m_ttIsAxeRule;
+        activeTier = proj.m_ttTier;
+        if !Vector4.IsZero(proj.m_ttLaunchPos) {
+            launchOrigin = proj.m_ttLaunchPos;
+        }
+        if proj.m_ttTraveledDist > 0.2 {
+            hitDist = proj.m_ttTraveledDist;
+        } else if !Vector4.IsZero(proj.m_ttLaunchPos) && !Vector4.IsZero(hitEvent.hitPosition) {
+            hitDist = Vector4.Distance(proj.m_ttLaunchPos, hitEvent.hitPosition);
+        }
+    } else if isThrownAtk && IsDefined(instPlayer) && IsDefined(weapon) && IsDefined(sys) {
+        activeTier = sys.GetCoolTier(instPlayer);
+        if sys.IsKnifeWeapon(weapon) {
+            activeStyle = sys.GetActiveStyle(instPlayer, weapon);
+        } else if sys.IsAxeWeapon(weapon) && sys.GetConfig().enabled && sys.GetConfig().enableAxeRotationalRule {
+            isAxeRule = true;
+        }
+    }
+
+    if IsDefined(npc) && (IsDefined(proj) || (isThrownAtk && IsDefined(instPlayer))) && (NotEquals(activeStyle, EThrowingStyle.Standard) || isAxeRule) {
+        if Equals(activeStyle, EThrowingStyle.HalfSpin) {
+            let maxD: Float = IsDefined(proj) && proj.m_ttHalfSpinMaxDist > 0.5
+                ? proj.m_ttHalfSpinMaxDist
+                : (IsDefined(sys) ? sys.GetHalfSpinMaxDist(activeTier) : 5.0);
+            let isDropped: Bool = IsDefined(proj) && proj.m_ttDropped;
+            if isDropped || hitDist > (maxD + 0.35) {
                 hitEvent.attackComputed.MultAttackValue(0.0);
                 hitEvent.attackData.AddFlag(hitFlag.DealNoDamage, n"TT_HalfSpinDropped");
                 wrappedMethod(hitEvent);
                 return;
             }
 
-            let bossMult: Float = IsDefined(sys) ? sys.GetHalfSpinBossMult(proj.m_ttTier) : 3.0;
+            let bossMult: Float = IsDefined(sys) ? sys.GetHalfSpinBossMult(activeTier) : 3.0;
             if npc.IsBoss() || npc.IsCharacterCyberpsycho() {
                 wrappedMethod(hitEvent);
                 hitEvent.attackComputed.MultAttackValue(bossMult);
@@ -2139,7 +2687,7 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 || Equals(rarity, gamedataNPCRarity.Officer)
                 || Equals(rarity, gamedataNPCRarity.MaxTac);
 
-            if isStrong && Equals(proj.m_ttTier, ECoolMasteryTier.Novice) {
+            if isStrong && Equals(activeTier, ECoolMasteryTier.Novice) {
                 wrappedMethod(hitEvent);
                 hitEvent.attackData.RemoveFlag(hitFlag.Kill);
                 let maxHp: Float = GameInstance.GetStatPoolsSystem(game).GetStatPoolMaxPointValue(Cast<StatsObjectID>(npc.GetEntityID()), gamedataStatPoolType.Health);
@@ -2152,26 +2700,43 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 return;
             }
 
+            // Гарантированный ваншот обычных и сильных врагов (до 3 полосок, включая полицию/элиту):
+            // выставляем урон ПОСЛЕ wrappedMethod (после брони/резистов!), чтобы 100% убивало,
+            // но сохраняло работу «Жонглёра», KnifeKillCam и предпросмотра урона на полоске HP!
             wrappedMethod(hitEvent);
-            hitEvent.attackData.AddFlag(hitFlag.Kill, n"TT_HalfSpinOneShot");
-            return;
-
-        } else if Equals(proj.m_ttStyle, EThrowingStyle.Rotational) || proj.m_ttIsAxeRule {
-            if !proj.m_ttButtRollDone {
-                proj.m_ttButtRollDone = true;
-                if IsDefined(sys) {
-                    proj.m_ttButtHit = sys.RollRotationalButtHit(hitDist, proj.m_ttTier);
+            if !hitEvent.attackData.HasFlag(hitFlag.DealNoDamage) {
+                let maxHpKill: Float = GameInstance.GetStatPoolsSystem(game).GetStatPoolMaxPointValue(Cast<StatsObjectID>(npc.GetEntityID()), gamedataStatPoolType.Health);
+                let killDmg: Float = maxHpKill > 1.0 ? (maxHpKill * 3.0) : 999999.0;
+                if hitEvent.attackComputed.GetTotalAttackValue(gamedataStatPoolType.Health) < killDmg {
+                    hitEvent.attackComputed.SetAttackValue(killDmg, gamedataDamageType.Physical);
                 }
             }
+            return;
 
-            if proj.m_ttButtHit {
-                if proj.m_ttButtImpactProcessed {
+        } else if !hitEvent.projectionPipeline && (Equals(activeStyle, EThrowingStyle.Rotational) || isAxeRule) {
+            let isButtHit: Bool = false;
+            if IsDefined(proj) {
+                if !proj.m_ttButtRollDone {
+                    proj.m_ttButtRollDone = true;
+                    if IsDefined(sys) {
+                        proj.m_ttButtHit = sys.RollRotationalButtHit(hitDist, activeTier);
+                    }
+                }
+                isButtHit = proj.m_ttButtHit;
+            } else if IsDefined(sys) {
+                isButtHit = sys.RollRotationalButtHit(hitDist, activeTier);
+            }
+
+            if isButtHit {
+                if IsDefined(proj) && proj.m_ttButtImpactProcessed {
                     hitEvent.attackComputed.MultAttackValue(0.0);
                     hitEvent.attackData.AddFlag(hitFlag.DealNoDamage, n"TT_ButtBounceIgnore");
                     wrappedMethod(hitEvent);
                     return;
                 }
-                proj.m_ttButtImpactProcessed = true;
+                if IsDefined(proj) {
+                    proj.m_ttButtImpactProcessed = true;
+                }
 
                 hitEvent.attackData.RemoveFlag(hitFlag.Kill);
                 hitEvent.attackData.RemoveFlag(hitFlag.Headshot);
@@ -2184,18 +2749,17 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 StatusEffectHelper.ApplyStatusEffect(npc, blindID);
                 StatusEffectHelper.ApplyStatusEffect(npc, crippleID);
 
-                let stunDuration: Float = IsDefined(sys) ? sys.GetRotationalStunDurationForNPC(npc, proj.m_ttTier) : 3.0;
-                if proj.m_ttIsAxeRule {
-                    // Тяжёлый топор при ударе рукоятью/обухом оглушает в 1.5 раза дольше!
+                let stunDuration: Float = IsDefined(sys) ? sys.GetRotationalStunDurationForNPC(npc, activeTier) : 3.0;
+                if isAxeRule {
                     stunDuration *= 1.5;
                 }
                 let cfgButt: ref<ThrowingTechConfig> = IsDefined(sys) ? sys.GetConfig() : null;
                 let cb = new TTButtHitEndCallback();
                 cb.target = npc;
-                cb.player = hitEvent.attackData.GetInstigator() as PlayerPuppet;
+                cb.player = instPlayer;
                 cb.hitPos = hitEvent.hitPosition;
-                cb.throwPos = proj.m_ttLaunchPos;
-                cb.longRangeTriggered = !proj.m_ttIsAxeRule
+                cb.throwPos = launchOrigin;
+                cb.longRangeTriggered = !isAxeRule
                     && IsDefined(cfgButt)
                     && cfgButt.enableLongRangeAlert
                     && hitDist >= cfgButt.longRangeAlertDist;
@@ -2207,22 +2771,24 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
             }
         }
 
-        // Баланс дальних бросков (СТРОГО только для «Вращательного» остриём и «Безоборотки+»):
-        // если враг выжил после попадания на дистанции >= longRangeAlertDist — реакция врага + напарников
-        if (Equals(proj.m_ttStyle, EThrowingStyle.Rotational) || Equals(proj.m_ttStyle, EThrowingStyle.ExtendedNoSpin)) && !proj.m_ttButtHit {
-            if IsDefined(sys) {
+        // Баланс дальних бросков (СТРОГО только для «Вращательного» остриём и «Безоборотки+», НЕ для projectionPipeline!):
+        if !hitEvent.projectionPipeline
+            && (Equals(activeStyle, EThrowingStyle.Rotational) || Equals(activeStyle, EThrowingStyle.ExtendedNoSpin))
+            && (!IsDefined(proj) || (!proj.m_ttButtHit && !proj.m_ttLongRangeScheduled))
+        {
+            if IsDefined(sys) && IsDefined(instPlayer) {
                 let cfgLR: ref<ThrowingTechConfig> = sys.GetConfig();
                 if cfgLR.enableLongRangeAlert && hitDist >= cfgLR.longRangeAlertDist {
-                    let instPlayer = hitEvent.attackData.GetInstigator() as PlayerPuppet;
-                    if IsDefined(instPlayer) {
-                        let lrCb = new TTLongRangeAlertCallback();
-                        lrCb.target = npc;
-                        lrCb.player = instPlayer;
-                        lrCb.throwPos = proj.m_ttLaunchPos;
-                        lrCb.squadRadius = cfgLR.longRangeSquadRadius;
-                        // Минимальная задержка 0.05 с, чтобы движок успел определить, выжил ли враг после урона
-                        GameInstance.GetDelaySystem(game).DelayCallback(lrCb, 0.05, true);
+                    if IsDefined(proj) {
+                        proj.m_ttLongRangeScheduled = true;
                     }
+                    let lrCb = new TTLongRangeAlertCallback();
+                    lrCb.target = npc;
+                    lrCb.player = instPlayer;
+                    lrCb.throwPos = launchOrigin;
+                    lrCb.squadRadius = cfgLR.longRangeSquadRadius;
+                    // Задержка 0.08 с, чтобы движок успел определить, выжил ли враг после урона
+                    GameInstance.GetDelaySystem(game).DelayCallback(lrCb, 0.08, true);
                 }
             }
         }
