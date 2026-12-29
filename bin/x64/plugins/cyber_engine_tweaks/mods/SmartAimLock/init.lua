@@ -48,6 +48,27 @@ local isCurrentlyAiming = false
 local loggedLookAtErr = false
 local loggedPartsErr = false
 local loggedFirstLock = false
+local isRu = false
+
+local function detectRussianUI()
+    local ok, lang = pcall(function()
+        local ss = Game.GetSettingsSystem()
+        if not ss then return nil end
+        local v = ss:GetVar(CName.new("/language"), CName.new("OnScreen"))
+        if not v then return nil end
+        local val = v:GetValue()
+        if type(val) == "userdata" then return Game.NameToString(val) end
+        return tostring(val)
+    end)
+    if ok and type(lang) == "string" then
+        return string.find(string.lower(lang), "ru") ~= nil
+    end
+    return false
+end
+
+local function L(ru, en)
+    return isRu and ru or en
+end
 
 -- ---------- Утилиты ----------
 
@@ -453,18 +474,21 @@ local function setupMenu()
     if not ns then return end
 
     if not ns.pathExists("/SmartAimLock") then
-        ns.addTab("/SmartAimLock", "Автоприцел")
+        ns.addTab("/SmartAimLock", L("Автоприцел", "Smart Aim Lock"))
     end
 
     if ns.pathExists("/SmartAimLock/main") then
         ns.removeSubcategory("/SmartAimLock/main")
     end
-    ns.addSubcategory("/SmartAimLock/main", "Точное автонаведение при прицеливании")
+    ns.addSubcategory("/SmartAimLock/main", L("Точное автонаведение при прицеливании", "Precision Target Lock While Aiming"))
 
     ns.addSwitch(
         "/SmartAimLock/main",
-        "Включить автоприцел",
-        "При удержании прицела захватывает ближайшего к прицелу врага в заданном радиусе и точно удерживает прицел на выбранной части тела, пока вы не отпустите прицел. Автор: Илья Ульянов (khameleonium).",
+        L("Включить автоприцел", "Enable Smart Aim Lock"),
+        L(
+            "При удержании прицела захватывает ближайшего к прицелу врага в заданном радиусе и точно удерживает прицел на выбранной части тела, пока вы не отпустите прицел. Автор: Илья Ульянов (khameleonium).",
+            "While holding aim, locks onto the nearest visible enemy within the capture radius and tracks the chosen body part until you release aim. Works on both Mouse & Gamepad. Author: Ilya Ulyanov (khameleonium)."
+        ),
         settings.enabled,
         defaults.enabled,
         function(v)
@@ -476,9 +500,16 @@ local function setupMenu()
 
     ns.addSelectorString(
         "/SmartAimLock/main",
-        "Куда наводиться",
-        "Выберите точку удержания прицела: строго в голову, строго в тело (грудь) или в ту часть (голова/тело), которая оказалась ближе к прицелу в момент захвата.",
-        { "Голова", "Тело (грудь)", "Ближайшая часть (голова или тело)" },
+        L("Куда наводиться", "Target Body Part"),
+        L(
+            "Выберите точку удержания прицела: строго в голову, строго в тело (грудь) или в ту часть (голова/тело), которая оказалась ближе к прицелу в момент захвата.",
+            "Choose which body part to lock onto: strictly Head, strictly Torso (chest), or whichever (Head or Torso) is closest to your crosshair on lock."
+        ),
+        {
+            L("Голова", "Head"),
+            L("Тело (грудь)", "Torso (Chest)"),
+            L("Ближайшая часть (голова или тело)", "Closest Part (Head or Torso)"),
+        },
         settings.targetPart,
         defaults.targetPart,
         function(v)
@@ -489,8 +520,11 @@ local function setupMenu()
 
     ns.addRangeInt(
         "/SmartAimLock/main",
-        "Радиус захвата цели (°)",
-        "Угловой радиус вокруг центра прицела, в пределах которого ищется ближайший враг (не захватывает врагов по краям экрана). Рекомендуется: 10–15°.",
+        L("Радиус захвата цели (°)", "Lock-On Radius (°)"),
+        L(
+            "Угловой радиус вокруг центра прицела, в пределах которого ищется ближайший враг (не захватывает врагов по краям экрана). Рекомендуется: 10–15°.",
+            "Angular radius around the center crosshair to search for the closest enemy (prevents snapping to enemies at screen edges). Recommended: 10–15°."
+        ),
         3,
         35,
         1,
@@ -504,8 +538,11 @@ local function setupMenu()
 
     ns.addRangeInt(
         "/SmartAimLock/main",
-        "Макс. дистанция захвата (м)",
-        "Максимальное расстояние до врага, на котором срабатывает автонаведение.",
+        L("Макс. дистанция захвата (м)", "Max Lock-On Distance (m)"),
+        L(
+            "Максимальное расстояние до врага, на котором срабатывает автонаведение.",
+            "Maximum distance to an enemy at which Smart Aim Lock will engage."
+        ),
         5,
         60,
         5,
@@ -519,8 +556,11 @@ local function setupMenu()
 
     ns.addRangeInt(
         "/SmartAimLock/main",
-        "Скорость доводки (мс)",
-        "За сколько миллисекунд прицел доводится до цели. Меньше (30–60 мс) — почти мгновенный захват; больше (120–200 мс) — более мягкая плавная доводка. По умолчанию: 80 мс.",
+        L("Скорость доводки (мс)", "Snap Speed (ms)"),
+        L(
+            "За сколько миллисекунд прицел доводится до цели. Меньше (30–60 мс) — почти мгновенный захват; больше (120–200 мс) — более мягкая плавная доводка. По умолчанию: 100 мс.",
+            "Milliseconds for the crosshair to snap onto target. Lower (30–60 ms) = near-instant lock; higher (120–200 ms) = smoother tracking. Default: 100 ms."
+        ),
         20,
         300,
         10,
@@ -534,9 +574,15 @@ local function setupMenu()
 
     ns.addSelectorString(
         "/SmartAimLock/main",
-        "Для какого оружия работает",
-        "Выберите, работает ли автоприцел только на метательном оружии (ножи, топоры) или на любом оружии (включая пистолеты, винтовки и снайперки).",
-        { "Только метательное (ножи, топоры)", "Любое оружие (ножи и огнестрел)" },
+        L("Для какого оружия работает", "Weapon Filter"),
+        L(
+            "Выберите, работает ли автоприцел только на метательном оружии (ножи, топоры) или на любом оружии (включая пистолеты, винтовки и снайперки).",
+            "Choose whether Smart Aim Lock applies only to throwable weapons (knives, axes) or to all weapons (including firearms)."
+        ),
+        {
+            L("Только метательное (ножи, топоры)", "Throwables Only (Knives, Axes)"),
+            L("Любое оружие (ножи и огнестрел)", "All Weapons (Throwables & Firearms)"),
+        },
         settings.weaponMode,
         defaults.weaponMode,
         function(v)
@@ -547,8 +593,11 @@ local function setupMenu()
 
     ns.addSwitch(
         "/SmartAimLock/main",
-        "Перехват следующей цели после убийства",
-        "ВКЛ (по умолчанию): если вы убили захваченного врага, не отпуская прицел, автоприцел сразу переключится на следующего ближайшего врага в радиусе захвата. ВЫКЛ: для новой цели нужно отпустить и снова нажать прицел.",
+        L("Перехват следующей цели после убийства", "Auto-Switch Target on Kill"),
+        L(
+            "ВКЛ (по умолчанию): если вы убили захваченного врага, не отпуская прицел, автоприцел сразу переключится на следующего ближайшего врага в радиусе захвата. ВЫКЛ: для новой цели нужно отпустить и снова нажать прицел.",
+            "ON (default): if you kill the locked enemy while still holding aim, automatically acquires the next closest enemy within radius. OFF: release and re-aim to lock a new target."
+        ),
         settings.autoSwitchOnKill,
         defaults.autoSwitchOnKill,
         function(v)
@@ -559,8 +608,11 @@ local function setupMenu()
 
     ns.addSwitch(
         "/SmartAimLock/main",
-        "Только враги, банды и патрули",
-        "ВКЛ (по умолчанию): захватывает врагов, банды, патрули и полицию, игнорируя мирных прохожих и союзников. ВЫКЛ: может захватывать и нейтральных NPC (кроме мирных жителей, детей и союзников).",
+        L("Только враги, банды и патрули", "Hostiles, Gangs & Patrols Only"),
+        L(
+            "ВКЛ (по умолчанию): захватывает врагов, банды, патрули и полицию, игнорируя мирных прохожих и союзников. ВЫКЛ: может захватывать и нейтральных NPC (кроме мирных жителей, детей и союзников).",
+            "ON (default): locks onto hostiles, gangs, patrols, and police while ignoring civilians and allies. OFF: also allows neutral non-civilian NPCs."
+        ),
         settings.onlyHostileOrGangs,
         defaults.onlyHostileOrGangs,
         function(v)
@@ -571,8 +623,11 @@ local function setupMenu()
 
     ns.addSwitch(
         "/SmartAimLock/main",
-        "Показывать круг радиуса при прицеливании",
-        "Временно отображает тонкий полупрозрачный круг радиуса захвата вокруг прицела — удобно включить на минуту, чтобы визуально подобрать комфортный «Радиус захвата цели».",
+        L("Показывать круг радиуса при прицеливании", "Show Lock-On Radius Circle"),
+        L(
+            "Временно отображает тонкий полупрозрачный круг радиуса захвата вокруг прицела — удобно включить на минуту, чтобы визуально подобрать комфортный «Радиус захвата цели».",
+            "Displays a subtle translucent circle around the crosshair while aiming — handy to visually tune your preferred Lock-On Radius."
+        ),
         settings.showRadiusCircle,
         defaults.showRadiusCircle,
         function(v)
@@ -595,6 +650,7 @@ registerForEvent("onInit", function()
     headSlotName = CName.new("Head")
     chestSlotName = CName.new("Chest")
 
+    isRu = detectRussianUI()
     loadSettings()
     saveSettings()
     setupMenu()

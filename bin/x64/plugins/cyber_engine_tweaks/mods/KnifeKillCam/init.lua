@@ -126,6 +126,27 @@ local aimHeldByAction = {
 local aimFallbackActive = false
 local uiDefs = nil
 local cetVersionNum = 1.39
+local isRu = false
+
+local function detectRussianUI()
+    local ok, lang = pcall(function()
+        local ss = Game.GetSettingsSystem()
+        if not ss then return nil end
+        local v = ss:GetVar(CName.new("/language"), CName.new("OnScreen"))
+        if not v then return nil end
+        local val = v:GetValue()
+        if type(val) == "userdata" then return Game.NameToString(val) end
+        return tostring(val)
+    end)
+    if ok and type(lang) == "string" then
+        return string.find(string.lower(lang), "ru") ~= nil
+    end
+    return false
+end
+
+local function L(ru, en)
+    return isRu and ru or en
+end
 
 local cameraLockActions = {
     CameraMouseX = true,
@@ -1441,25 +1462,28 @@ local function tryStartOnHitKillCam(target, evt)
     })
 end
 
--- ---------- Меню настроек на русском (Native Settings UI) ----------
+-- ---------- Меню настроек RU / EN (Native Settings UI) ----------
 
 local function setupMenu()
     local nativeSettings = GetMod("nativeSettings")
     if not nativeSettings then return end
 
     if not nativeSettings.pathExists("/KnifeKillCam") then
-        nativeSettings.addTab("/KnifeKillCam", "Камера броска")
+        nativeSettings.addTab("/KnifeKillCam", L("Камера броска", "Knife Kill-Cam"))
     end
 
     if nativeSettings.pathExists("/KnifeKillCam/main") then
         nativeSettings.removeSubcategory("/KnifeKillCam/main")
     end
-    nativeSettings.addSubcategory("/KnifeKillCam/main", "Условия срабатывания")
+    nativeSettings.addSubcategory("/KnifeKillCam/main", L("Условия срабатывания", "Trigger Conditions"))
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/main",
-        "Включить Kill-Cam",
-        "Камера летит за снарядом к врагу, останавливается рядом с головой и показывает попадание крупным планом.",
+        L("Включить Kill-Cam", "Enable Kill-Cam"),
+        L(
+            "Камера летит за снарядом к врагу, останавливается рядом с головой и показывает попадание крупным планом.",
+            "Follows your thrown knife/axe in slow-motion and orbits the impact in cinematic close-up."
+        ),
         settings.enabled, defaults.enabled,
         function(v)
             settings.enabled = v
@@ -1470,32 +1494,44 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/main",
-        "Показывать, пока удерживается прицел",
-        "Если включено, эффект длится только пока вы держите кнопку прицеливания (L2 / ПКМ). Отпустите прицел в любой момент — камера сразу вернётся к глазам.",
+        L("Показывать, пока удерживается прицел", "Hold Aim to Keep Active"),
+        L(
+            "Если включено, эффект длится только пока вы держите кнопку прицеливания (L2 / ПКМ). Отпустите прицел в любой момент — камера сразу вернётся к глазам.",
+            "When enabled, Kill-Cam stays active only while you hold Aim (RMB / L2). Release Aim at any moment to snap back to V's eyes."
+        ),
         settings.holdAimToKeep, defaults.holdAimToKeep,
         function(v) settings.holdAimToKeep = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/main",
-        "Любые поражаемые NPC (не только враги)",
-        "Если включено, камера срабатывает на любых NPC, которым можно нанести урон (прохожие, полиция, нейтралы), исключая союзников, детей и неуязвимых.",
+        L("Любые поражаемые NPC (не только враги)", "Any Damageable NPC (Not Only Hostiles)"),
+        L(
+            "Если включено, камера срабатывает на любых NPC, которым можно нанести урон (прохожие, полиция, нейтралы), исключая союзников, детей и неуязвимых.",
+            "When enabled, triggers on any damageable NPC (street gangs, police, neutrals), excluding allies, children, and invulnerable characters."
+        ),
         settings.allowAnyDamageableNPC, defaults.allowAnyDamageableNPC,
         function(v) settings.allowAnyDamageableNPC = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/main",
-        "Всегда на последнем враге в бою",
-        "Если включено, последний живой враг в перестрелке (в радиусе 30 м) гарантированно получает киношный Kill-Cam, даже если общий «Шанс срабатывания» снижен (например, до 25–30%).",
+        L("Всегда на последнем враге в бою", "Always Trigger on Last Enemy"),
+        L(
+            "Если включено, последний живой враг в перестрелке (в радиусе 30 м) гарантированно получает киношный Kill-Cam, даже если общий «Шанс срабатывания» снижен (например, до 25–30%).",
+            "Guarantees a cinematic Kill-Cam on the last living enemy in combat (within 30 m), even if Trigger Chance is lowered (e.g. 25–30%)."
+        ),
         settings.alwaysOnLastEnemy, defaults.alwaysOnLastEnemy,
         function(v) settings.alwaysOnLastEnemy = v; saveSettings() end
     )
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/main",
-        "Шанс срабатывания (%)",
-        "Вероятность включения камеры при подходящем броске/выстреле (100% — всегда, 30–50% — для редких киношных моментов).",
+        L("Шанс срабатывания (%)", "Trigger Chance (%)"),
+        L(
+            "Вероятность включения камеры при подходящем броске/выстреле (100% — всегда, 30–50% — для редких киношных моментов).",
+            "Probability to trigger Kill-Cam on a qualifying throw/shot (100% = always, 30–50% = occasional cinematic moments)."
+        ),
         0, 100, 5,
         settings.chancePercent, defaults.chancePercent,
         function(v) settings.chancePercent = v; saveSettings() end
@@ -1503,12 +1539,15 @@ local function setupMenu()
 
     nativeSettings.addSelectorString(
         "/KnifeKillCam/main",
-        "Какие враги подходят",
-        "Фильтр целей: все враги, только сильные (элита, 2+ полоски, боссы) или только смертельный выстрел/бросок.",
+        L("Какие враги подходят", "Target Filter"),
+        L(
+            "Фильтр целей: все враги, только сильные (элита, 2+ полоски, боссы) или только смертельный выстрел/бросок.",
+            "Choose which targets trigger Kill-Cam: All enemies, Strong only (elites/bosses), or Lethal throws/shots only (uses engine damage preview)."
+        ),
         {
-            [1] = "Все враги",
-            [2] = "Сильные враги (элита / боссы)",
-            [3] = "Только смертельное попадание",
+            [1] = L("Все враги", "All Enemies"),
+            [2] = L("Сильные враги (элита / боссы)", "Strong Enemies (Elite / Bosses)"),
+            [3] = L("Только смертельное попадание", "Lethal Hits Only"),
         },
         settings.targetFilter, defaults.targetFilter,
         function(v) settings.targetFilter = v; saveSettings() end
@@ -1516,16 +1555,22 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/main",
-        "Только хэдшот / крит",
-        "Срабатывает только при попадании в голову или критическом ударе.",
+        L("Только хэдшот / крит", "Headshots / Crits Only"),
+        L(
+            "Срабатывает только при попадании в голову или критическом ударе.",
+            "Triggers only on headshots or critical hits."
+        ),
         settings.headshotOnly, defaults.headshotOnly,
         function(v) settings.headshotOnly = v; saveSettings() end
     )
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/main",
-        "Мин. дистанция (м)",
-        "Ближе этой дистанции камера не включается, чтобы не дёргаться в ближнем бою.",
+        L("Мин. дистанция (м)", "Min Distance (m)"),
+        L(
+            "Ближе этой дистанции камера не включается, чтобы не дёргаться в ближнем бою.",
+            "Kill-Cam will not trigger closer than this distance to keep close-quarters combat snappy."
+        ),
         3, 40, 1,
         settings.minDistance, defaults.minDistance,
         function(v) settings.minDistance = v; saveSettings() end
@@ -1534,60 +1579,81 @@ local function setupMenu()
     if nativeSettings.pathExists("/KnifeKillCam/weapons") then
         nativeSettings.removeSubcategory("/KnifeKillCam/weapons")
     end
-    nativeSettings.addSubcategory("/KnifeKillCam/weapons", "Типы оружия")
+    nativeSettings.addSubcategory("/KnifeKillCam/weapons", L("Типы оружия", "Weapon Types"))
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Применять ко ВСЕМ видам оружия",
-        "Включает Kill-Cam для любого метательного и огнестрельного оружия сразу (игнорируя галочки ниже).",
+        L("Применять ко ВСЕМ видам оружия", "Enable for ALL Weapons"),
+        L(
+            "Включает Kill-Cam для любого метательного и огнестрельного оружия сразу (игнорируя галочки ниже).",
+            "Enables Kill-Cam for all throwables and firearms at once (overrides individual toggles below)."
+        ),
         settings.allWeapons, defaults.allWeapons,
         function(v) settings.allWeapons = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Метательное (ножи, топоры)",
-        "Камера летит за реальным физическим ножом или топором.",
+        L("Метательное (ножи, топоры)", "Throwables (Knives, Axes)"),
+        L(
+            "Камера летит за реальным физическим ножом или топором.",
+            "Camera follows the actual physical flying knife or axe."
+        ),
         settings.allowThrowable, defaults.allowThrowable,
         function(v) settings.allowThrowable = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Пистолеты и револьверы",
-        "Камера летит к месту попадания при выстреле из пистолета или револьвера.",
+        L("Пистолеты и револьверы", "Pistols & Revolvers"),
+        L(
+            "Камера летит к месту попадания при выстреле из пистолета или револьвера.",
+            "Triggers cinematic bullet cam for pistols and revolvers."
+        ),
         settings.allowPistols, defaults.allowPistols,
         function(v) settings.allowPistols = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Снайперские и точные винтовки",
-        "Камера летит к месту попадания при выстреле из снайперской или точной винтовки.",
+        L("Снайперские и точные винтовки", "Sniper & Precision Rifles"),
+        L(
+            "Камера летит к месту попадания при выстреле из снайперской или точной винтовки.",
+            "Triggers cinematic bullet cam for sniper and precision rifles."
+        ),
         settings.allowSnipers, defaults.allowSnipers,
         function(v) settings.allowSnipers = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Штурмовые винтовки",
-        "Камера летит к месту попадания при выстреле из штурмовой винтовки.",
+        L("Штурмовые винтовки", "Assault Rifles"),
+        L(
+            "Камера летит к месту попадания при выстреле из штурмовой винтовки.",
+            "Triggers cinematic bullet cam for assault rifles."
+        ),
         settings.allowRifles, defaults.allowRifles,
         function(v) settings.allowRifles = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "Дробовики",
-        "Камера летит к месту попадания при выстреле из дробовика.",
+        L("Дробовики", "Shotguns"),
+        L(
+            "Камера летит к месту попадания при выстреле из дробовика.",
+            "Triggers cinematic bullet cam for shotguns."
+        ),
         settings.allowShotguns, defaults.allowShotguns,
         function(v) settings.allowShotguns = v; saveSettings() end
     )
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/weapons",
-        "ПП и пулемёты",
-        "Камера летит к месту попадания при выстреле из пистолета-пулемёта или пулемёта.",
+        L("ПП и пулемёты", "SMGs & LMGs"),
+        L(
+            "Камера летит к месту попадания при выстреле из пистолета-пулемёта или пулемёта.",
+            "Triggers cinematic bullet cam for submachine guns and light/heavy machine guns."
+        ),
         settings.allowSMG, defaults.allowSMG,
         function(v) settings.allowSMG = v; saveSettings() end
     )
@@ -1595,12 +1661,15 @@ local function setupMenu()
     if nativeSettings.pathExists("/KnifeKillCam/camera") then
         nativeSettings.removeSubcategory("/KnifeKillCam/camera")
     end
-    nativeSettings.addSubcategory("/KnifeKillCam/camera", "Камера и замедление")
+    nativeSettings.addSubcategory("/KnifeKillCam/camera", L("Камера и замедление", "Camera & Slow-Mo"))
 
     nativeSettings.addRangeFloat(
         "/KnifeKillCam/camera",
-        "Остановка перед врагом (м)",
-        "Реальная дистанция крупного плана до головы врага (0.3–0.6 м — очень крупно, 1.0 м — средний план).",
+        L("Остановка перед врагом (м)", "Close-Up Stop Distance (m)"),
+        L(
+            "Реальная дистанция крупного плана до головы врага (0.3–0.6 м — очень крупно, 1.0 м — средний план).",
+            "Distance from the target's head during the impact close-up (0.3–0.6 m = tight close-up, 1.0 m = medium shot)."
+        ),
         0.3, 3.0, 0.1, "%.1f",
         settings.stopDistance, defaults.stopDistance,
         function(v) settings.stopDistance = v; saveSettings() end
@@ -1608,8 +1677,11 @@ local function setupMenu()
 
     nativeSettings.addRangeFloat(
         "/KnifeKillCam/camera",
-        "Показ попадания (сек)",
-        "Максимальное время удержания крупного плана головы врага после попадания.",
+        L("Показ попадания (сек)", "Impact Hold Duration (sec)"),
+        L(
+            "Максимальное время удержания крупного плана головы врага после попадания.",
+            "Maximum duration to hold and orbit the impact close-up."
+        ),
         0.5, 4.0, 0.1, "%.1f",
         settings.holdDuration, defaults.holdDuration,
         function(v) settings.holdDuration = v; saveSettings() end
@@ -1617,12 +1689,15 @@ local function setupMenu()
 
     nativeSettings.addSelectorString(
         "/KnifeKillCam/camera",
-        "Стиль съёмки полёта",
-        "Выберите киношный стиль камеры в полёте: Боковой с облётом (нож крупно в центре), Динамический микс (случайно чередует боковой, низкий героический и классику) или Классический сзади-сбоку.",
+        L("Стиль съёмки полёта", "Flight Camera Style"),
+        L(
+            "Выберите киношный стиль камеры в полёте: Боковой с облётом (нож крупно в центре), Динамический микс (случайно чередует боковой, низкий героический и классику) или Классический сзади-сбоку.",
+            "Choose flight framing: Cinematic Side Orbit (knife centered in profile), Dynamic Mix (randomly alternates side, low heroic, and classic), or Classic Rear-Side Chase."
+        ),
         {
-            [1] = "Боковой киношный (облёт ножа)",
-            [2] = "Динамический микс (3 ракурса)",
-            [3] = "Классический (сзади-сбоку)",
+            [1] = L("Боковой киношный (облёт ножа)", "Cinematic Side (Knife Orbit)"),
+            [2] = L("Динамический микс (3 ракурса)", "Dynamic Mix (3 Angles)"),
+            [3] = L("Классический (сзади-сбоку)", "Classic (Rear-Side Chase)"),
         },
         settings.flightCameraStyle, defaults.flightCameraStyle,
         function(v) settings.flightCameraStyle = v; saveSettings() end
@@ -1630,8 +1705,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Угол камеры сбоку в полёте (°)",
-        "Ракурс камеры относительно полёта ножа: 70° (по умолчанию) = сбоку и слегка сзади под углом ~20° — нож чётко виден во всю длину в центре кадра, а враг впереди; 90° = строго сбоку; 20–30° = классический вид сзади.",
+        L("Угол камеры сбоку в полёте (°)", "Flight Side Angle (°)"),
+        L(
+            "Ракурс камеры относительно полёта ножа: 45–70° = сбоку и слегка сзади — нож чётко виден в центре кадра, а враг впереди; 90° = строго сбоку; 20–30° = классический вид сзади.",
+            "Camera angle relative to flight axis: 45–70° = side-rear cinematic view showing the spinning knife clearly; 90° = pure side profile; 20–30° = rear chase."
+        ),
         15, 90, 5,
         settings.flightSideAngle, defaults.flightSideAngle,
         function(v) settings.flightSideAngle = v; saveSettings() end
@@ -1639,8 +1717,11 @@ local function setupMenu()
 
     nativeSettings.addRangeFloat(
         "/KnifeKillCam/camera",
-        "Дистанция камеры от ножа (м)",
-        "Насколько близко камера летит к самому ножу (по умолчанию: 0.55 м — нож крупно и чётко в центре кадра).",
+        L("Дистанция камеры от ножа (м)", "Camera Distance from Knife (m)"),
+        L(
+            "Насколько близко камера летит к самому ножу (по умолчанию: 0.55 м — нож крупно и чётко в центре кадра).",
+            "How close the camera tracks the flying knife (default: 0.55 m — crisp close-up centered on the blade)."
+        ),
         0.35, 1.20, 0.05, "%.2f",
         settings.flightCamDistance, defaults.flightCamDistance,
         function(v) settings.flightCamDistance = v; saveSettings() end
@@ -1648,13 +1729,16 @@ local function setupMenu()
 
     nativeSettings.addSelectorString(
         "/KnifeKillCam/camera",
-        "Облёт камеры (орбита)",
-        "Плавный киношный облёт камеры по дуге вокруг ножа и цели при попадании (в духе Матрицы / Sniper Elite).",
+        L("Облёт камеры (орбита)", "Orbital Camera Sweep"),
+        L(
+            "Плавный киношный облёт камеры по дуге вокруг ножа и цели при попадании (в духе Матрицы / Sniper Elite).",
+            "Smooth Matrix / Sniper Elite style orbital arc around the target on impact."
+        ),
         {
-            [1] = "Авто (чередовать слева/справа)",
-            [2] = "Всегда слева направо",
-            [3] = "Всегда справа налево",
-            [4] = "Без облёта (статично)",
+            [1] = L("Авто (чередовать слева/справа)", "Auto (Alternate Left/Right)"),
+            [2] = L("Всегда слева направо", "Always Left-to-Right"),
+            [3] = L("Всегда справа налево", "Always Right-to-Left"),
+            [4] = L("Без облёта (статично)", "No Orbit (Static)"),
         },
         settings.orbitMode, defaults.orbitMode,
         function(v) settings.orbitMode = v; saveSettings() end
@@ -1662,8 +1746,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Угол облёта вокруг цели (°)",
-        "На сколько градусов камера плавно облетает голову врага и воткнутый нож во время крупного плана (по умолчанию: 55°).",
+        L("Угол облёта вокруг цели (°)", "Impact Orbit Arc (°)"),
+        L(
+            "На сколько градусов камера плавно облетает голову врага и воткнутый нож во время крупного плана (по умолчанию: 120°).",
+            "Total degrees the camera smoothly orbits around the target and embedded knife during impact close-up (default: 120°)."
+        ),
         0, 120, 5,
         settings.orbitDegrees, defaults.orbitDegrees,
         function(v) settings.orbitDegrees = v; saveSettings() end
@@ -1671,8 +1758,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Киношный зум объектива (°)",
-        "Плавное сужение угла обзора (телеобъектив) во время полёта и попадания — делает нож и крупный план более выразительными (при возврате FOV точно восстанавливается). По умолчанию: 12° (0 — выкл).",
+        L("Киношный зум объектива (°)", "Cinematic Lens Zoom (°)"),
+        L(
+            "Плавное сужение угла обзора (телеобъектив) во время полёта и попадания — делает нож и крупный план более выразительными (при возврате FOV точно восстанавливается). По умолчанию: 12° (0 — выкл).",
+            "Smooth telephoto FOV tightening during flight and impact for dramatic framing (exact native FOV is restored on return). Default: 12° (0 = off)."
+        ),
         0, 25, 1,
         settings.cinematicZoomDeg, defaults.cinematicZoomDeg,
         function(v) settings.cinematicZoomDeg = v; saveSettings() end
@@ -1680,8 +1770,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Киношный наклон горизонта (°)",
-        "Лёгкий динамичный крен камеры («голландский угол») в сторону облёта в духе экшен-фильмов (по умолчанию: 6°, 0 — строго ровный горизонт).",
+        L("Киношный наклон горизонта (°)", "Dutch Horizon Tilt (°)"),
+        L(
+            "Лёгкий динамичный крен камеры («голландский угол») в сторону облёта в духе экшен-фильмов (по умолчанию: 6°, 0 — строго ровный горизонт).",
+            "Subtle action-movie camera roll into the orbital sweep (default: 6°, 0 = level horizon)."
+        ),
         0, 15, 1,
         settings.dutchTiltDeg, defaults.dutchTiltDeg,
         function(v) settings.dutchTiltDeg = v; saveSettings() end
@@ -1689,16 +1782,22 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/KnifeKillCam/camera",
-        "Импульс отдачи камеры при попадании",
-        "Короткий сочный киношный толчок камеры в момент вонзания ножа (0.18 с, без последующего дрожания).",
+        L("Импульс отдачи камеры при попадании", "Impact Camera Punch"),
+        L(
+            "Короткий сочный киношный толчок камеры в момент вонзания ножа (0.18 с, без последующего дрожания).",
+            "Short damped camera impulse on impact (0.18 s, no lingering shake)."
+        ),
         settings.impactPunch, defaults.impactPunch,
         function(v) settings.impactPunch = v; saveSettings() end
     )
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Замедление в полёте (%)",
-        "Степень замедления времени, пока нож летит к цели. Нож летит очень быстро (~40–50 м/с), поэтому для зрелищного полёта рекомендуется 90–96% (до 98% — супер-слоумо).",
+        L("Замедление в полёте (%)", "Flight Slow-Mo (%)"),
+        L(
+            "Степень замедления времени, пока нож летит к цели. Нож летит очень быстро (~40–50 м/с), поэтому для зрелищного полёта рекомендуется 90–96% (до 98% — супер-слоумо).",
+            "Time slowdown while the knife flies toward the target. Thrown knives move very fast (~40–50 m/s), so 90–96% is recommended (up to 98% ultra slow-mo)."
+        ),
         0, 98, 1,
         settings.flightSlowdown, defaults.flightSlowdown,
         function(v) settings.flightSlowdown = v; saveSettings() end
@@ -1706,8 +1805,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Замедление при попадании (%)",
-        "Степень замедления времени во время крупного плана и облёта цели (рекомендуется 85–95%).",
+        L("Замедление при попадании (%)", "Impact Slow-Mo (%)"),
+        L(
+            "Степень замедления времени во время крупного плана и облёта цели (рекомендуется 80–95%).",
+            "Time slowdown during the impact close-up and orbital sweep (recommended: 80–95%)."
+        ),
         0, 98, 1,
         settings.impactSlowdown, defaults.impactSlowdown,
         function(v) settings.impactSlowdown = v; saveSettings() end
@@ -1715,8 +1817,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Скорость возврата к глазам (мс)",
-        "За сколько миллисекунд камера резко возвращается обратно к Ви.",
+        L("Скорость возврата к глазам (мс)", "Return Speed to Eyes (ms)"),
+        L(
+            "За сколько миллисекунд камера резко возвращается обратно к Ви.",
+            "Milliseconds for the camera to snap back to V's eyes."
+        ),
         100, 1000, 50,
         settings.returnMs, defaults.returnMs,
         function(v) settings.returnMs = v; saveSettings() end
@@ -1724,8 +1829,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/KnifeKillCam/camera",
-        "Выход из зума прицела (мс)",
-        "При стрельбе из прицела (например, снайперки) за сколько мс угол обзора (FOV) плавно расширяется до обычного.",
+        L("Выход из зума прицела (мс)", "Scope Zoom Restore (ms)"),
+        L(
+            "При стрельбе из прицела (например, снайперки) за сколько мс угол обзора (FOV) плавно расширяется до обычного.",
+            "Milliseconds to smoothly restore FOV when firing from a zoomed scope (e.g. sniper rifle)."
+        ),
         0, 2000, 50,
         settings.fovRestoreMs, defaults.fovRestoreMs,
         function(v) settings.fovRestoreMs = v; saveSettings() end
@@ -1746,6 +1854,7 @@ registerForEvent("onInit", function()
         return ('%d.%02d%02d%d'):format(major, minor, patch, (wip == '' and 0 or 1))
     end))) or 1.39
 
+    isRu = detectRussianUI()
     loadSettings()
     saveSettings()
     setupMenu()

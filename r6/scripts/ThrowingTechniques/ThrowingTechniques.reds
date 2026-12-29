@@ -43,86 +43,86 @@ public class ThrowingTechConfig {
 
     // --- Основные настройки ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Включить мод «Стили метания»")
-    @runtimeProperty("ModSettings.description", "Добавляет стили метания ножей: Безоборотка, Полуоборот, Вращательное и Безоборотка+. Для каждой из 3 ячеек оружия можно настроить СВОЙ стиль прямо в колесе оружия (кнопки переключения гранат ◀/▶) или в бою быстрым двойным нажатием прицела (L2 / ПКМ). Ванильные перки (Жонглёр, возврат за крит/хэдшот, подбор с тела) не нарушаются. Автор: Илья Ульянов (khameleonium).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-Enabled")
+    @runtimeProperty("ModSettings.description", "TT-Desc-Enabled")
     public let enabled: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Авто-баланс от ранга Хладнокровия")
-    @runtimeProperty("ModSettings.description", "ВКЛ (рекомендуется): ползунки ниже задают эталон для ранга «Профи» (Хладнокровие 9–14), а на «Новичке» (<9) штрафы усиливаются, на «Феномене» (15–19) и «Легенде» (20) — стили становятся ещё эффективнее. ВЫКЛ: используются ровно выставленные вами значения без привязки к Хладнокровию.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-ScaleWithCool")
+    @runtimeProperty("ModSettings.description", "TT-Desc-ScaleWithCool")
     public let scaleWithCool: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Переключение стиля двойным нажатием прицела")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): переключение работает ТОЛЬКО через колесо выбора оружия (Alt / LB / L1) — исключает случайные переключения при прицеливании в бою. ВКЛ: добавляет переключение в бою быстрым двойным нажатием прицела (ПКМ / L2). В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-DoubleTapSwitch")
+    @runtimeProperty("ModSettings.description", "TT-Desc-DoubleTapSwitch")
     public let enableDoubleTapAimSwitch: Bool = false;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Иммерсивное метание топора")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): в ванильной игре топор летит ровно без вращения. Этот режим добавляет метательным топорам реалистичное вращение в полёте по часовой стрелке (1 оборот за 2 м), расчёт попадания лезвием/рукоятью по дистанции (нечётные м — втыкается лезвием, чётные — отскакивает рукоятью с глухим ударом и шоком в 1.5 раза дольше ножа) и «Глазомер метателя» под прицелом. В ОТЛИЧИЕ от «Вращательного» стиля ножа: дальность, скорость полёта, откат возврата и поведение тревоги/стелса у топора остаются полностью ванильными (без 5-секундной тревоги, анти-уворота и бонусов).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AxeRule")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AxeRule")
     public let enableAxeRotationalRule: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Оставлять нож воткнутым после автовозврата")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): когда нож возвращается в руку (мгновенно от перка «Жонглёр» или по окончании таймера), его 3D-модель остаётся воткнутой во враге/поверхности ещё несколько секунд — работает ВСЕГДА (и с Kill-Cam, и без него). Сам откат в руке НЕ замедляется!")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-DelayDespawn")
+    @runtimeProperty("ModSettings.description", "TT-Desc-DelayDespawn")
     public let delayKnifeDespawn: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Время показа воткнутого ножа (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько реальных секунд модель ножа остаётся видимой после возврата в руку (не зависит от замедления времени, чтобы нож был виден весь крупный план Kill-Cam). Рекомендуется: 5.0 с.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-DespawnSec")
+    @runtimeProperty("ModSettings.description", "TT-Desc-DespawnSec")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.5")
     @runtimeProperty("ModSettings.max", "15.0")
     public let knifeDespawnDelaySec: Float = 5.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Основные настройки")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
     @runtimeProperty("ModSettings.category.order", "1")
-    @runtimeProperty("ModSettings.displayName", "Звуки и тактильная отдача (геймпад)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): включает встроенные звуки игры и вибрацию геймпада при смене стиля, отказе броска из-за нехватки выносливости в «Безоборотке+», тупом ударе рукоятью во «Вращательном» и тяжёлом попадании «Полуоборотом».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-SoundRumble")
+    @runtimeProperty("ModSettings.description", "TT-Desc-SoundRumble")
     public let enableSoundAndRumble: Bool = true;
 
     // --- Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Ricochet")
     @runtimeProperty("ModSettings.category.order", "2")
-    @runtimeProperty("ModSettings.displayName", "Включить рикошет ножа (Хладнокровие 20)")
-    @runtimeProperty("ModSettings.description", "Открывается строго на ранге «Легенда» (20 Хладнокровия). Работает для всех стилей метания ножей (включая Полуоборот). При броске в твёрдую поверхность под пологим углом нож реально рикошетит (1 отскок); при ударе прямо в лоб — втыкается в стену.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-Ricochet")
+    @runtimeProperty("ModSettings.description", "TT-Desc-Ricochet")
     public let enableRicochet: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Ricochet")
     @runtimeProperty("ModSettings.category.order", "2")
-    @runtimeProperty("ModSettings.displayName", "Шлейф предпросмотра рикошета")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (рекомендуется для реализма): рикошет без искусственной линии. ВКЛ: включает встроенный 3D-шлейф предпросмотра рикошета движка.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RicochetPreview")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RicochetPreview")
     public let ricochetShowPreview: Bool = false;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Ricochet")
     @runtimeProperty("ModSettings.category.order", "2")
-    @runtimeProperty("ModSettings.displayName", "Подмагничивание рикошета к врагу")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): чистая честная физика — угол падения равен углу отражения. ВКЛ: после отскока нож мягко доводится на ближайшего врага в узком конусе (~18°), как у Power-оружия.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RicochetMagnet")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RicochetMagnet")
     public let ricochetMagnetism: Bool = false;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Рикошет ножа (Легенда)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Ricochet")
     @runtimeProperty("ModSettings.category.order", "2")
-    @runtimeProperty("ModSettings.displayName", "Макс. угол рикошета к поверхности (°)")
-    @runtimeProperty("ModSettings.description", "Если угол удара к плоскости стены меньше или равен этому значению — нож рикошетит; если больше (удар в лоб) — втыкается. Рекомендуется: 60°.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RicochetAngle")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RicochetAngle")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "25")
     @runtimeProperty("ModSettings.max", "85")
@@ -130,329 +130,329 @@ public class ThrowingTechConfig {
 
     // --- Реакции врагов (баланс) ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Тревога при выживании («Вращательное» / «Безоборотка+»)")
-    @runtimeProperty("ModSettings.description", "Спецправило для дальнобойных стилей («Вращательное» и «Безоборотка+») в обход модов зрения и Silent Silencers (на обычной Безоборотке и огнестреле НЕ действует!). Если враг выжил после попадания, он 100% замечает откуда прилетело и включает поиск (пока ищет ТОЛЬКО ОН один). У вас есть 5 с (настраивается), чтобы добить его или сменить позицию — если за это время враг не убит, включается ОБЩАЯ ТРЕВОГА (бой для всех вокруг).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-LongRangeAlert")
+    @runtimeProperty("ModSettings.description", "TT-Desc-LongRangeAlert")
     public let enableLongRangeAlert: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Мин. дистанция срабатывания правила (м)")
-    @runtimeProperty("ModSettings.description", "Начиная с этой дистанции выживший враг от «Вращательного» или «Безоборотки+» 100% замечает направление броска и запускает таймер общей тревоги (0 — на любой дистанции). Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-LongRangeDist")
+    @runtimeProperty("ModSettings.description", "TT-Desc-LongRangeDist")
     @runtimeProperty("ModSettings.step", "1.0")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "35.0")
     public let longRangeAlertDist: Float = 12.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Время до общей тревоги (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько секунд раненный враг ищет вас в одиночку (давая шанс добить его или сменить позицию). Если по истечении таймера враг всё ещё жив — включается общая тревога и полный бой! 0 — никогда не поднимать общую тревогу, ищет только сам раненый. Рекомендуется: 5.0 с.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-LongRangeGrace")
+    @runtimeProperty("ModSettings.description", "TT-Desc-LongRangeGrace")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "15.0")
     public let longRangeGraceSec: Float = 5.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Радиус общей тревоги (м)")
-    @runtimeProperty("ModSettings.description", "В каком радиусе вокруг выжившего врага все его товарищи (плюс система безопасности базы) поднимаются в бой по истечении 5 секунд (0 — в бой переходит только сам раненый). Рекомендуется: 20 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-LongRangeSquad")
+    @runtimeProperty("ModSettings.description", "TT-Desc-LongRangeSquad")
     @runtimeProperty("ModSettings.step", "1.0")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "40.0")
     public let longRangeSquadRadius: Float = 20.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Смещение для ухода из точки броска (м)")
-    @runtimeProperty("ModSettings.description", "Если за 5 секунд вы не убили врага, но успели отойти в тени на это расстояние, общая тревога всё равно поднимется, но враги будут штурмовать старую точку броска, а не вашу новую позицию. Рекомендуется: 5 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-LongRangeReloc")
+    @runtimeProperty("ModSettings.description", "TT-Desc-LongRangeReloc")
     @runtimeProperty("ModSettings.step", "1.0")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "15.0")
     public let longRangeRelocateDist: Float = 5.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Реакция свидетелей на убийство товарища")
-    @runtimeProperty("ModSettings.description", "Работает для всех стилей метания в тандеме с Silent Silencers (без перенастройки). Если враг убит ножом на глазах у рядом стоящих соратников (поле зрения ±80° без стен), они переходят в тревогу и включают режим поиска! Позиция Ви при этом НЕ раскрывается автоматически. Можно выключить в любой момент прямо во время задания.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-WitnessKill")
+    @runtimeProperty("ModSettings.description", "TT-Desc-WitnessKill")
     public let enableWitnessKillReaction: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Дальность видимости убийства свидетелями (м)")
-    @runtimeProperty("ModSettings.description", "На каком максимальном расстоянии соратники, смотрящие в сторону жертвы (без стен между ними), замечают её смерть от ножа и переходят в режим поиска. Рекомендуется: 12 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-WitnessDist")
+    @runtimeProperty("ModSettings.description", "TT-Desc-WitnessDist")
     @runtimeProperty("ModSettings.step", "1.0")
     @runtimeProperty("ModSettings.min", "3.0")
     @runtimeProperty("ModSettings.max", "25.0")
     public let witnessKillRadius: Float = 12.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Слышимость падения тела за спиной (м)")
-    @runtimeProperty("ModSettings.description", "На каком расстоянии соратник, стоящий спиной/боком (но без стены между вами), услышит глухой удар и падение убитого товарища. 0.0 — реагируют строго только если увидели глазами. Рекомендуется: 2.5 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-WitnessHear")
+    @runtimeProperty("ModSettings.description", "TT-Desc-WitnessHear")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "6.0")
     public let witnessCloseHearRadius: Float = 2.5;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Свидетели подходят осмотреть тело")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): свидетель прерывает разговор/патруль и подбегает к телу товарища (а раненный с дальней дистанции делает шаг в сторону броска). ВЫКЛ: враги переходят в тревогу и осматриваются без принудительной команды движения — полезно на заданиях со строгими скриптовыми точками NPC.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-WitnessMove")
+    @runtimeProperty("ModSettings.description", "TT-Desc-WitnessMove")
     public let witnessMoveToBody: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Реакции для уличных банд и патрулей (жёлт./голуб.)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): реакции дальних бросков и свидетелей работают на ВСЕХ потенциальных врагах — включая уличные банды, патрули Баргеста в Пёсьем городе, NCPD и охрану с жёлтым/голубым маркером. ВЫКЛ: только на уже враждебных/агрессивных врагах (полезно, если на задании не хочется будить нейтральных NPC).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-ReactNeutral")
+    @runtimeProperty("ModSettings.description", "TT-Desc-ReactNeutral")
     public let reactNeutralGangsAndPatrols: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Снижать уворот боссов и врагов от ножей")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): боссам, киберпсихам и быстрым врагам с Керензиковым/Сандевистаном становится сложнее увернуться от выбранных ниже стилей метания (по умолчанию — «Полуоборот» и «Безоборотка+»). ВЫКЛ: враги и боссы уворачиваются как в оригинальной игре.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodge")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodge")
     public let enableAntiDodge: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Снижение шанса уворота от ножа (%)")
-    @runtimeProperty("ModSettings.description", "На сколько % снижается шанс уворота врагов и боссов, умеющих уклоняться от ножей, против включённых ниже стилей. По умолчанию: 80% (уворот сработает лишь ~1 раз из 5). 100% — увернуться вообще невозможно; 0% — ванильное поведение.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodgePct")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodgePct")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "0")
     @runtimeProperty("ModSettings.max", "100")
     public let antiDodgeReductionPct: Int32 = 80;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Полуоборот")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): снижает шанс уворота врагов и боссов от стиля «Полуоборот».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodgeHalf")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodgeHalf")
     public let antiDodgeHalfSpin: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Безоборотка+")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): снижает шанс уворота врагов и боссов от стиля «Безоборотка+».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodgeNoSpinPlus")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodgeNoSpinPlus")
     public let antiDodgeNoSpinPlus: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Вращательное")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от стиля «Вращательное».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodgeRot")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodgeRot")
     public let antiDodgeRotational: Bool = false;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Реакции врагов (баланс)")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Reactions")
     @runtimeProperty("ModSettings.category.order", "3")
-    @runtimeProperty("ModSettings.displayName", "Анти-уворот: Безоборотка (стандарт)")
-    @runtimeProperty("ModSettings.description", "ВЫКЛ (по умолчанию): при включении снижает шанс уворота врагов и боссов от обычного стиля «Безоборотка».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AntiDodgeStd")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AntiDodgeStd")
     public let antiDodgeStandard: Bool = false;
 
     // --- Индикатор на экране ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Показывать стиль над иконкой ножа")
-    @runtimeProperty("ModSettings.description", "Отображает в правом нижнем углу над иконкой ножа стиль текущей ячейки и ваш ранг Хладнокровия.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-ShowHud")
+    @runtimeProperty("ModSettings.description", "TT-Desc-ShowHud")
     public let showHudLabel: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Высота надписи (Y)")
-    @runtimeProperty("ModSettings.description", "Больше (в плюс) — надпись поднимается ВЫШЕ. Меньше (в минус) — опускается НИЖЕ. По умолчанию: 0.0 (оптимально над иконкой ножа). Применяется сразу без перезапуска игры!")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HudY")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HudY")
     @runtimeProperty("ModSettings.step", "2.0")
     @runtimeProperty("ModSettings.min", "-250.0")
     @runtimeProperty("ModSettings.max", "300.0")
     public let hudOffsetY: Float = 0.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Позиция по горизонтали (X)")
-    @runtimeProperty("ModSettings.description", "Больше (например, 80) — надпись сдвигается ЛЕВЕЕ от правого края. Меньше / в минус — ПРАВЕЕ. Применяется сразу без перезапуска игры!")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HudX")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HudX")
     @runtimeProperty("ModSettings.step", "2.0")
     @runtimeProperty("ModSettings.min", "-250.0")
     @runtimeProperty("ModSettings.max", "400.0")
     public let hudOffsetX: Float = 20.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Размер шрифта надписи")
-    @runtimeProperty("ModSettings.description", "Размер текста индикатора стиля над иконкой ножа (по умолчанию: 26). Применяется сразу без перезапуска игры!")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HudFont")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HudFont")
     @runtimeProperty("ModSettings.step", "1")
     @runtimeProperty("ModSettings.min", "14")
     @runtimeProperty("ModSettings.max", "44")
     public let hudFontSize: Int32 = 26;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Глазомер метателя (дистанция под прицелом)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): во время прицеливания ножом показывает точную дистанцию до цели в метрах прямо под прицелом (исчезает сразу после отпускания прицела). Помогает точно чувствовать предел «Полуоборота» и чётные/нечётные метры во «Вращательном».")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-Rangefinder")
+    @runtimeProperty("ModSettings.description", "TT-Desc-Rangefinder")
     public let showRangefinder: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Индикатор на экране")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HUD")
     @runtimeProperty("ModSettings.category.order", "4")
-    @runtimeProperty("ModSettings.displayName", "Цветовые подсказки глазомера (лезвие/рукоять/предел)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): в «Полуобороте» зелёный = достанет, красный = сорвётся; во «Вращательном» голубой = лезвие, оранжевый = рукоять, жёлтый = стык 50/50. ВЫКЛ: показываются только нейтральные белые метры без подсказок (для хардкора).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RangeHints")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RangeHints")
     public let rangefinderColorHints: Bool = true;
 
     // --- Полуоборот ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Включить стиль «Полуоборот»")
-    @runtimeProperty("ModSettings.description", "Ближний ударный стиль: нож выходит рукоятью вперёд и делает пол-оборота по часовой за ~0.55 м. До лимита дистанции ваншотит врагов до 3 полосок (на Новичке у сильных снимает ~1.5 полосы / 50% HP), а боссам наносит повышенный урон. Бросок дальше лимита падает через 1 м и поднимает тревогу у ближайшего врага.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfEnable")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfEnable")
     public let enableHalfSpin: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Дистанция полуоборота (м)")
-    @runtimeProperty("ModSettings.description", "Рассчитана под дистанцию способности «Рывок» (метнул → рывок → забрал нож → снова метнул!). Рекомендуется (Профи): 8.0 м. С авто-балансом: Новичок -1.5 м (6.5), Феномен +1.0 м (9.0), Легенда +2.0 м (10.0).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfDist")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfDist")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "2.0")
     @runtimeProperty("ModSettings.max", "20.0")
     public let halfSpinMaxDist: Float = 8.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Инерция броска в Рывке/подкате (+м)")
-    @runtimeProperty("ModSettings.description", "Бросок «Полуоборотом» прямо во время Рывка (Dash), воздушного рывка или подката получает импульс движения: эффективная дистанция увеличивается на указанное число метров, а нож летит быстрее. 0.0 — отключить бонус. По умолчанию: +2.0 м.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfDashBonus")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfDashBonus")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "5.0")
     public let halfSpinDashBonusDist: Float = 2.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Урон по боссам (множитель)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x3.0. С авто-балансом: Новичок -1.0 (x2.0), Феномен +0.5 (x3.5), Легенда +1.0 (x4.0).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfBossMult")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfBossMult")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "6.0")
     public let halfSpinBossMult: Float = 3.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
-    @runtimeProperty("ModSettings.description", "Увеличенный таймер обычного возврата мотивирует делать Рывок к телу и забирать нож вручную (Жонглёр и подбор с тела всегда мгновенны!). Рекомендуется (Профи): x4.5. С авто-балансом: Новичок x5.5, Феномен x4.0, Легенда x3.5.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfCdMult")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfCdMult")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "10.0")
     public let halfSpinCooldownMult: Float = 4.5;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Задержка тревоги при падении (сек)")
-    @runtimeProperty("ModSettings.description", "Сколько секунд даётся игроку, чтобы спрятаться после падения сорвавшегося ножа рядом с врагом. Рекомендуется: 2.0 с.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfAlertDelay")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfAlertDelay")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "0.0")
     @runtimeProperty("ModSettings.max", "5.0")
     public let halfSpinAlertDelay: Float = 2.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Расход выносливости (как у «Рывка»)")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): бросок «Полуоборотом» тратит ровно столько же выносливости, сколько тратится у вашего персонажа на способность «Рывок» (динамически берётся из игры с учётом всех ваших перков Реакции и имплантов!). ВЫКЛ: бросок не тратит дополнительную выносливость.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfStamina")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfStamina")
     public let halfSpinEnableStaminaCost: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Полуоборот")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-HalfSpin")
     @runtimeProperty("ModSettings.category.order", "5")
-    @runtimeProperty("ModSettings.displayName", "Возврат выносливости при подборе ножа")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): если вы подобрали брошенный «Полуоборотом» нож вручную (например, сделав Рывок к телу врага), вам мгновенно восполняется ровно та выносливость, которая была потрачена на этот бросок! Пример: бросок (-20%) + Рывок (-20%) = -40%, подобрали нож → +20% выносливости обратно.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-HalfRefund")
+    @runtimeProperty("ModSettings.description", "TT-Desc-HalfRefund")
     public let halfSpinRefundStaminaOnPickup: Bool = true;
 
     // --- Вращательное метание ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Включить стиль «Вращательное»")
-    @runtimeProperty("ModSettings.description", "Нож вращается в полёте по часовой (1 оборот за 2 м). На нечётных дистанциях (3, 5, 7, 9... ±0.5 м) втыкается остриём с обычным уроном. На чётных (2, 4, 6, 8... ±0.5 м) бьёт рукоятью: нож отскакивает и падает на землю (как от машины), а враг получает «Перегрузку оптики» + «Нарушение моторики», затем переходит в поиск (на стыке ±0.1 м — 50/50).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotEnable")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotEnable")
     public let enableRotational: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Дальность броска (множитель)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x1.5, Феномен x2.2, Легенда x2.5.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotRange")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotRange")
     @runtimeProperty("ModSettings.step", "0.1")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "4.0")
     public let rotationalRangeMult: Float = 2.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Точность попадания остриём/рукоятью (%)")
-    @runtimeProperty("ModSettings.description", "Вероятность попадания остриём на нечётных и рукоятью на чётных метрах. Рекомендуется (Профи): 80%. С авто-балансом: Новичок 65%, Феномен 85%, Легенда 90%.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotChance")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotChance")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "50")
     @runtimeProperty("ModSettings.max", "100")
     public let rotationalPrimaryChance: Int32 = 80;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Шок рукоятью — обычные враги (сек)")
-    @runtimeProperty("ModSettings.description", "Средняя длительность Перегрузки оптики + Нарушения моторики для обычных врагов (±0.5 с). Рекомендуется (Профи): 3.5 с (3.0–4.0 с). С авто-балансом: Новичок ~2.3 с, Феномен ~4.3 с, Легенда ~4.8 с.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotStun")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotStun")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "8.0")
     public let rotationalStunSec: Float = 3.5;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Шок рукоятью — сильные враги (% от базового)")
-    @runtimeProperty("ModSettings.description", "Сильные враги (элита, офицеры, Макс-Так) быстрее оправляются от удара рукоятью. Рекомендуется: 55% (на Профи это ~1.7–2.2 с; на Новичке ~1.0–1.5 с).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotStrongPct")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotStrongPct")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "20")
     @runtimeProperty("ModSettings.max", "100")
     public let rotationalStrongStunPct: Int32 = 55;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Шок рукоятью — боссы и киберпсихи (сек)")
-    @runtimeProperty("ModSettings.description", "Короткое оглушение для боссов и киберпсихов (±0.25 с), чтобы не делать стиль имбой. Рекомендуется (Профи): 1.25 с (1.0–1.5 с). С авто-балансом: Новичок 0.75–1.1 с, Профи 1.0–1.5 с, Феномен 1.1–1.5 с, Легенда 1.2–1.5 с.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotBossStun")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotBossStun")
     @runtimeProperty("ModSettings.step", "0.25")
     @runtimeProperty("ModSettings.min", "0.5")
     @runtimeProperty("ModSettings.max", "3.0")
     public let rotationalBossStunSec: Float = 1.25;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Вращательное метание")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
     @runtimeProperty("ModSettings.category.order", "6")
-    @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x1.0 (стандартный). С авто-балансом: Новичок x1.5, Профи и выше — x1.0.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotCdMult")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotCdMult")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "4.0")
@@ -460,45 +460,45 @@ public class ThrowingTechConfig {
 
     // --- Безоборотка+ ---
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
     @runtimeProperty("ModSettings.category.order", "7")
-    @runtimeProperty("ModSettings.displayName", "Включить стиль «Безоборотка+»")
-    @runtimeProperty("ModSettings.description", "Усиленный прямой бросок на повышенную дистанцию за счёт более долгого обычного возврата ножа (Жонглёр и подбор с тела работают мгновенно).")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinEnable")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinEnable")
     public let enableExtendedNoSpin: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
     @runtimeProperty("ModSettings.category.order", "7")
-    @runtimeProperty("ModSettings.displayName", "Дальность броска (множитель)")
-    @runtimeProperty("ModSettings.description", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x1.5, Феномен x2.2, Легенда x2.5.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinRange")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinRange")
     @runtimeProperty("ModSettings.step", "0.1")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "4.0")
     public let noSpinRangeMult: Float = 2.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
     @runtimeProperty("ModSettings.category.order", "7")
-    @runtimeProperty("ModSettings.displayName", "Откат возврата (множитель)")
-    @runtimeProperty("ModSettings.description", "Во сколько раз дольше тикает обычный таймер возврата (Жонглёр и подбор с тела всегда мгновенны). Рекомендуется (Профи): x4.0. С авто-балансом: Новичок x5.5, Феномен x3.5, Легенда x3.0.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinCdMult")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinCdMult")
     @runtimeProperty("ModSettings.step", "0.5")
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "10.0")
     public let noSpinCooldownMult: Float = 4.0;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
     @runtimeProperty("ModSettings.category.order", "7")
-    @runtimeProperty("ModSettings.displayName", "Требовать и снимать выносливость при броске")
-    @runtimeProperty("ModSettings.description", "ВКЛ (по умолчанию): усиленный дальний бросок «Безобороткой+» требует достаточного запаса выносливости и снимает заданный ниже процент (50%) при броске. Если текущая выносливость ниже порога — метнуть нож «Безобороткой+» невозможно, пока выносливость не восстановится. ВЫКЛ: бросок без ограничений по выносливости.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinStamina")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinStamina")
     public let noSpinEnableStaminaCost: Bool = true;
 
-    @runtimeProperty("ModSettings.mod", "Стили метания")
-    @runtimeProperty("ModSettings.category", "Безоборотка+")
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
     @runtimeProperty("ModSettings.category.order", "7")
-    @runtimeProperty("ModSettings.displayName", "Расход и мин. порог выносливости (%)")
-    @runtimeProperty("ModSettings.description", "Сколько % от макс. выносливости снимается за бросок «Безобороткой+» и какой минимум выносливости нужен, чтобы бросок вообще состоялся. Рекомендуется: 50%.")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinStaminaPct")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinStaminaPct")
     @runtimeProperty("ModSettings.step", "5")
     @runtimeProperty("ModSettings.min", "0")
     @runtimeProperty("ModSettings.max", "100")
@@ -791,10 +791,11 @@ public class ThrowingTechSystem extends ScriptableSystem {
             }
 
             if dist > 0.2 && dist < 80.0 {
+                let ru: Bool = this.IsRussianUI();
                 let tenths: Int32 = RoundMath(dist * 10.0);
                 let whole: Int32 = tenths / 10;
                 let frac: Int32 = tenths - (whole * 10);
-                let distStr: String = IntToString(whole) + "." + IntToString(frac) + " м";
+                let distStr: String = IntToString(whole) + "." + IntToString(frac) + (ru ? " м" : " m");
                 let color: HDRColor = new HDRColor(0.92, 0.96, 1.0, 0.88);
                 let style: EThrowingStyle = isKnife ? this.GetActiveStyle(player, weapon) : EThrowingStyle.Standard;
                 let tier: ECoolMasteryTier = this.GetCoolTier(player);
@@ -806,11 +807,11 @@ public class ThrowingTechSystem extends ScriptableSystem {
                         if dist <= effMax {
                             color = new HDRColor(0.30, 0.98, 0.55, 0.95);
                             if hasBoost {
-                                distStr = distStr + " [РЫВОК]";
+                                distStr = distStr + (ru ? " [РЫВОК]" : " [DASH]");
                             }
                         } else {
                             color = new HDRColor(1.0, 0.25, 0.25, 0.95);
-                            distStr = distStr + " [ДАЛЕКО]";
+                            distStr = distStr + (ru ? " [ДАЛЕКО]" : " [TOO FAR]");
                         }
                     } else if isImmersiveAxe || Equals(style, EThrowingStyle.Rotational) {
                         let dFrac: Float = dist - Cast<Float>(FloorF(dist));
@@ -821,10 +822,10 @@ public class ThrowingTechSystem extends ScriptableSystem {
                             let nearestInt: Int32 = RoundMath(dist);
                             if nearestInt <= 1 || (nearestInt % 2) == 1 {
                                 color = new HDRColor(0.35, 0.92, 1.0, 0.95);
-                                distStr = distStr + " [ЛЕЗВИЕ]";
+                                distStr = distStr + (ru ? " [ЛЕЗВИЕ]" : " [BLADE]");
                             } else {
                                 color = new HDRColor(1.0, 0.58, 0.18, 0.95);
-                                distStr = distStr + " [РУКОЯТЬ]";
+                                distStr = distStr + (ru ? " [РУКОЯТЬ]" : " [HANDLE]");
                             }
                         }
                     } else if Equals(style, EThrowingStyle.ExtendedNoSpin) {
@@ -832,7 +833,7 @@ public class ThrowingTechSystem extends ScriptableSystem {
                             let curStam: Float = GameInstance.GetStatPoolsSystem(game).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Stamina, true);
                             if curStam < Cast<Float>(cfg.noSpinStaminaCostPct) {
                                 color = new HDRColor(1.0, 0.25, 0.25, 0.95);
-                                distStr = distStr + " [МАЛО ВЫНОСЛ.]";
+                                distStr = distStr + (ru ? " [МАЛО ВЫНОСЛ.]" : " [LOW STAMINA]");
                             }
                         }
                     }
@@ -1256,12 +1257,24 @@ public class ThrowingTechSystem extends ScriptableSystem {
         return ECoolMasteryTier.Novice;
     }
 
+    public func IsRussianUI() -> Bool {
+        let us: ref<UserSettings> = GameInstance.GetSettingsSystem(this.GetGameInstance());
+        if IsDefined(us) {
+            let v: ref<ConfigVarListName> = us.GetVar(n"/language", n"OnScreen") as ConfigVarListName;
+            if IsDefined(v) {
+                return Equals(v.GetValue(), n"ru-ru");
+            }
+        }
+        return false;
+    }
+
     public func GetTierTag(tier: ECoolMasteryTier) -> String {
+        let ru: Bool = this.IsRussianUI();
         switch tier {
-            case ECoolMasteryTier.Novice: return "НОВИЧОК";
-            case ECoolMasteryTier.Pro:    return "ПРОФИ";
-            case ECoolMasteryTier.Phenom: return "ФЕНОМЕН";
-            case ECoolMasteryTier.Legend: return "ЛЕГЕНДА";
+            case ECoolMasteryTier.Novice: return ru ? "НОВИЧОК" : "NOVICE";
+            case ECoolMasteryTier.Pro:    return ru ? "ПРОФИ" : "PRO";
+            case ECoolMasteryTier.Phenom: return ru ? "ФЕНОМЕН" : "PHENOM";
+            case ECoolMasteryTier.Legend: return ru ? "ЛЕГЕНДА" : "LEGEND";
         }
     }
 
@@ -1549,29 +1562,40 @@ public class ThrowingTechSystem extends ScriptableSystem {
 
     public func GetStyleHudTag(style: EThrowingStyle, tier: ECoolMasteryTier) -> String {
         let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        let ru: Bool = this.IsRussianUI();
         let tierSuffix: String = cfg.scaleWithCool ? (" [" + this.GetTierTag(tier) + "]") : "";
         switch style {
             case EThrowingStyle.HalfSpin:
-                return "ПОЛУОБОРОТ (<= " + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + " м)" + tierSuffix;
+                return (ru ? "ПОЛУОБОРОТ (<= " : "HALF-SPIN (<= ") + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + (ru ? " м)" : " m)") + tierSuffix;
             case EThrowingStyle.Rotational:
-                return "ВРАЩАТЕЛЬНОЕ (x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + ")" + tierSuffix;
+                return (ru ? "ВРАЩАТЕЛЬНОЕ (x" : "ROTATIONAL (x") + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + ")" + tierSuffix;
             case EThrowingStyle.ExtendedNoSpin:
-                return "БЕЗОБОРОТКА+ (x" + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + ")" + tierSuffix;
+                return (ru ? "БЕЗОБОРОТКА+ (x" : "NO-SPIN+ (x") + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + ")" + tierSuffix;
             default:
-                return "БЕЗОБОРОТКА" + tierSuffix;
+                return (ru ? "БЕЗОБОРОТКА" : "NO-SPIN") + tierSuffix;
         }
     }
 
     public func GetStyleShortDesc(style: EThrowingStyle, tier: ECoolMasteryTier) -> String {
+        let ru: Bool = this.IsRussianUI();
         switch style {
             case EThrowingStyle.HalfSpin:
-                return "До " + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + " м: ваншот / x" + FloatToStringPrec(this.GetHalfSpinBossMult(tier), 1) + " боссам | откат x" + FloatToStringPrec(this.GetHalfSpinCooldownMult(tier), 1);
+                if ru {
+                    return "До " + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + " м: ваншот / x" + FloatToStringPrec(this.GetHalfSpinBossMult(tier), 1) + " боссам | откат x" + FloatToStringPrec(this.GetHalfSpinCooldownMult(tier), 1);
+                }
+                return "Up to " + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + " m: 1-shot / x" + FloatToStringPrec(this.GetHalfSpinBossMult(tier), 1) + " bosses | cd x" + FloatToStringPrec(this.GetHalfSpinCooldownMult(tier), 1);
             case EThrowingStyle.Rotational:
-                return "Дальн. x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 об./2м | остриё/шок " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
+                if ru {
+                    return "Дальн. x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 об./2м | остриё/шок " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
+                }
+                return "Range x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 spin/2m | blade/stun " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
             case EThrowingStyle.ExtendedNoSpin:
-                return "Дальн. x" + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + " | откат x" + FloatToStringPrec(this.GetNoSpinCooldownMult(tier), 1);
+                if ru {
+                    return "Дальн. x" + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + " | откат x" + FloatToStringPrec(this.GetNoSpinCooldownMult(tier), 1);
+                }
+                return "Range x" + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + " | cd x" + FloatToStringPrec(this.GetNoSpinCooldownMult(tier), 1);
             default:
-                return "Стандартный бросок и откат игры";
+                return ru ? "Стандартный бросок и откат игры" : "Vanilla throw distance & cooldown";
         }
     }
 
@@ -2293,7 +2317,11 @@ private func TT_UpdateWheelStyleBanner() -> Void {
     let tier: ECoolMasteryTier = sys.GetCoolTier(player);
     let color: HDRColor = sys.GetStyleColor(style);
 
-    this.m_ttWheelHeader.SetText("СТИЛЬ МЕТАНИЯ — ЯЧЕЙКА " + IntToString(slotIdx + 1) + "  (сменить: ◀ / ▶)");
+    if sys.IsRussianUI() {
+        this.m_ttWheelHeader.SetText("СТИЛЬ МЕТАНИЯ — ЯЧЕЙКА " + IntToString(slotIdx + 1) + "  (сменить: ◀ / ▶)");
+    } else {
+        this.m_ttWheelHeader.SetText("THROWING STYLE — SLOT " + IntToString(slotIdx + 1) + "  (switch: ◀ / ▶)");
+    }
     this.m_ttWheelStyleText.SetText("◄   " + sys.GetStyleHudTag(style, tier) + "   ►");
     this.m_ttWheelStyleText.SetTintColor(color);
     this.m_ttWheelAccent.SetTintColor(color);
@@ -2440,7 +2468,8 @@ public func TT_RefreshStyleLabel() -> Void {
     this.m_ttRosterLabel.SetFontSize(cfg.hudFontSize);
     this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, 60.0 - cfg.hudOffsetY, cfg.hudOffsetX, 0.0));
     if sys.IsLowStaminaFlashActive(player.GetGame()) {
-        this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier) + "  [МАЛО ВЫНОСЛ.]");
+        let lowTag: String = sys.IsRussianUI() ? "  [МАЛО ВЫНОСЛ.]" : "  [LOW STAMINA]";
+        this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier) + lowTag);
         this.m_ttRosterLabel.SetTintColor(new HDRColor(1.0, 0.22, 0.22, 1.0));
     } else {
         this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier));

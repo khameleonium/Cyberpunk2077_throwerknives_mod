@@ -76,6 +76,27 @@ local isOverlayOpen = false
 local psmDefs = nil
 local uiDefs = nil
 local weaponRightSlot = nil
+local isRu = false
+
+local function detectRussianUI()
+    local ok, lang = pcall(function()
+        local ss = Game.GetSettingsSystem()
+        if not ss then return nil end
+        local v = ss:GetVar(CName.new("/language"), CName.new("OnScreen"))
+        if not v then return nil end
+        local val = v:GetValue()
+        if type(val) == "userdata" then return Game.NameToString(val) end
+        return tostring(val)
+    end)
+    if ok and type(lang) == "string" then
+        return string.find(string.lower(lang), "ru") ~= nil
+    end
+    return false
+end
+
+local function L(ru, en)
+    return isRu and ru or en
+end
 
 local function clamp(val, minVal, maxVal)
     if val < minVal then return minVal end
@@ -238,18 +259,24 @@ local function setupMenu()
     if not nativeSettings then return end
 
     if not nativeSettings.pathExists("/ThrowingSlowMo") then
-        nativeSettings.addTab("/ThrowingSlowMo", "Замедление (ножи)")
+        nativeSettings.addTab("/ThrowingSlowMo", L("Замедление (ножи)", "Throwing Slow-Mo"))
     end
 
     if nativeSettings.pathExists("/ThrowingSlowMo/main") then
         nativeSettings.removeSubcategory("/ThrowingSlowMo/main")
     end
-    nativeSettings.addSubcategory("/ThrowingSlowMo/main", "Замедление при прицеливании метательным оружием")
+    nativeSettings.addSubcategory(
+        "/ThrowingSlowMo/main",
+        L("Замедление при прицеливании метательным оружием", "Time Dilation While Aiming Throwables")
+    )
 
     nativeSettings.addSwitch(
         "/ThrowingSlowMo/main",
-        "Включить замедление",
-        "Плавно замедляет время во время прицеливания метательным оружием (ножи, топоры).",
+        L("Включить замедление", "Enable Slow-Mo"),
+        L(
+            "Плавно замедляет время во время прицеливания метательным оружием (ножи, топоры).",
+            "Smoothly slows down time while aiming throwable weapons (knives, axes)."
+        ),
         settings.enabled,
         defaults.enabled,
         function(state)
@@ -263,8 +290,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Обычное прицеливание стоя (%)",
-        "Степень замедления при обычном прицеливании на земле (стоя, при ходьбе, в приседе). По умолчанию: 50%.",
+        L("Обычное прицеливание стоя (%)", "Standing Aim Slowdown (%)"),
+        L(
+            "Степень замедления при обычном прицеливании на земле (стоя, при ходьбе, в приседе). По умолчанию: 50%.",
+            "Time slowdown while aiming normally on the ground (standing, walking, crouched). Default: 50%."
+        ),
         0,
         100,
         1,
@@ -278,8 +308,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Прицеливание в прыжке (%)",
-        "Степень замедления при прицеливании ножом/топором в прыжке или в воздухе (двойной прыжок, падение). По умолчанию: 70%.",
+        L("Прицеливание в прыжке (%)", "Mid-Air / Jump Aim Slowdown (%)"),
+        L(
+            "Степень замедления при прицеливании ножом/топором в прыжке или в воздухе (двойной прыжок, падение). По умолчанию: 70%.",
+            "Time slowdown while aiming a knife/axe during a jump, double jump, or fall. Default: 70%."
+        ),
         0,
         100,
         1,
@@ -293,8 +326,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Прицеливание в подкате или рывке (%)",
-        "Степень замедления при прицеливании во время подката, рывка (Dash) или воздушного рывка (Air Dash). По умолчанию: 90%.",
+        L("Прицеливание в подкате или рывке (%)", "Dash / Slide Aim Slowdown (%)"),
+        L(
+            "Степень замедления при прицеливании во время подката, рывка (Dash) или воздушного рывка (Air Dash). По умолчанию: 90%.",
+            "Time slowdown while aiming during a Slide, Dash, or Air Dash. Default: 90%."
+        ),
         0,
         100,
         1,
@@ -308,8 +344,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Плавность нарастания (мс)",
-        "За сколько миллисекунд замедление плавно доходит от 0% до целевого значения при начале прицеливания.",
+        L("Плавность нарастания (мс)", "Ramp-In Duration (ms)"),
+        L(
+            "За сколько миллисекунд замедление плавно доходит от 0% до целевого значения при начале прицеливания.",
+            "Milliseconds for slow-mo to smoothly ease from 0% to the target value when you begin aiming."
+        ),
         0,
         3000,
         50,
@@ -323,8 +362,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Плавность возврата к норме (мс)",
-        "За сколько миллисекунд время плавно возвращается к обычной скорости после броска или отмены прицеливания.",
+        L("Плавность возврата к норме (мс)", "Ramp-Out Duration (ms)"),
+        L(
+            "За сколько миллисекунд время плавно возвращается к обычной скорости после броска или отмены прицеливания.",
+            "Milliseconds for time to smoothly return to normal speed after throwing or releasing aim."
+        ),
         0,
         3000,
         50,
@@ -338,8 +380,11 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/ThrowingSlowMo/main",
-        "Не мешать игровым замедлениям",
-        "ВКЛ (рекомендуется): если активно или запускается любое замедление самой игры (Сандевистан, Керензиков, Синаптический ускоритель, перки, сканер, Kill-Cam), наш мод мгновенно уступает приоритет и не блокирует нативные способности.",
+        L("Не мешать игровым замедлениям", "Yield to Native Slow-Mo"),
+        L(
+            "ВКЛ (рекомендуется): если активно или запускается любое замедление самой игры (Сандевистан, Керензиков, Синаптический ускоритель, перки, сканер, Kill-Cam), наш мод мгновенно уступает приоритет и не блокирует нативные способности.",
+            "ON (recommended): whenever any native slow-mo (Sandevistan, Kerenzikov, Synaptic Accelerator, perks, scanner, Kill-Cam) is active or triggers, this mod immediately yields and never blocks vanilla abilities."
+        ),
         settings.respectOtherSlowMo,
         defaults.respectOtherSlowMo,
         function(state)
@@ -350,8 +395,11 @@ local function setupMenu()
 
     nativeSettings.addSwitch(
         "/ThrowingSlowMo/main",
-        "Лимит концентрации (хардкор)",
-        "ВЫКЛ (по умолчанию): замедление работает всё время, пока вы целитесь. ВКЛ: ограничивает длительность замедления за одно прицеливание и/или плавно расходует выносливость, после чего время мягко возвращается к норме.",
+        L("Лимит концентрации (хардкор)", "Concentration Limit (Hardcore)"),
+        L(
+            "ВЫКЛ (по умолчанию): замедление работает всё время, пока вы целитесь. ВКЛ: ограничивает длительность замедления за одно прицеливание и/или плавно расходует выносливость, после чего время мягко возвращается к норме.",
+            "OFF (default): slow-mo stays active as long as you aim. ON: limits slow-mo duration per aim and/or steadily drains stamina, returning time to normal once exhausted."
+        ),
         settings.limitConcentration,
         defaults.limitConcentration,
         function(state)
@@ -362,8 +410,11 @@ local function setupMenu()
 
     nativeSettings.addRangeFloat(
         "/ThrowingSlowMo/main",
-        "Макс. длительность концентрации (сек)",
-        "Работает при включённом «Лимите концентрации». Сколько реальных секунд длится замедление за одно прицеливание (0 — без лимита по времени, только по выносливости). По умолчанию: 4.0 с.",
+        L("Макс. длительность концентрации (сек)", "Max Concentration Duration (sec)"),
+        L(
+            "Работает при включённом «Лимите концентрации». Сколько реальных секунд длится замедление за одно прицеливание (0 — без лимита по времени, только по выносливости). По умолчанию: 4.0 с.",
+            "Used when Concentration Limit is ON. Real-time seconds slow-mo lasts per aim (0 = no timer limit, stamina only). Default: 4.0 s."
+        ),
         0.0,
         15.0,
         0.5,
@@ -378,8 +429,11 @@ local function setupMenu()
 
     nativeSettings.addRangeInt(
         "/ThrowingSlowMo/main",
-        "Расход выносливости в замедлении (%/сек)",
-        "Работает при включённом «Лимите концентрации». Сколько % выносливости тратится в реальную секунду во время замедления (0 — выносливость не расходуется). Когда выносливость на нуле — замедление плавно отключается.",
+        L("Расход выносливости в замедлении (%/сек)", "Slow-Mo Stamina Drain (%/sec)"),
+        L(
+            "Работает при включённом «Лимите концентрации». Сколько % выносливости тратится в реальную секунду во время замедления (0 — выносливость не расходуется). Когда выносливость на нуле — замедление плавно отключается.",
+            "Used when Concentration Limit is ON. Stamina % drained per real-time second while slowed (0 = no drain). Slow-mo smoothly turns off at 0 stamina."
+        ),
         0,
         40,
         5,
@@ -413,6 +467,7 @@ registerForEvent("onInit", function()
     psmDefs = defs.PlayerStateMachine
     uiDefs = defs.UI_System
 
+    isRu = detectRussianUI()
     loadSettings()
     saveSettings()
     setupMenu()
