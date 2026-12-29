@@ -1,1 +1,1 @@
-{"enabled":true,"limitConcentration":false,"maxConcentrationSec":4,"staminaDrainPerSec":0,"respectOtherSlowMo":true,"standSlowdownPercent":35,"jumpSlowdownPercent":50,"dashSlideSlowdownPercent":70,"rampInMs":1000,"rampOutMs":1000}
+{"standSlowdownPercent":50,"jumpSlowdownPercent":70,"dashSlideSlowdownPercent":90,"rampInMs":1000,"rampOutMs":1000,"respectOtherSlowMo":true,"limitConcentration":false,"maxConcentrationSec":4,"staminaDrainPerSec":0,"enabled":true}
