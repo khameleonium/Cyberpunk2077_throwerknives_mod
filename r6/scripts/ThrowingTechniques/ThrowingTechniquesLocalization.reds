@@ -26,7 +26,7 @@ public class ThrowingTechRussian extends ModLocalizationPackage {
         // Мод и категории
         this.Text("TT-Mod-Name", "Стили метания");
         this.Text("TT-Cat-General", "Основные настройки");
-        this.Text("TT-Cat-Ricochet", "Рикошет ножа (Легенда)");
+        this.Text("TT-Cat-Ricochet", "Рикошет ножа (Хладнокровие 20 — Легенда)");
         this.Text("TT-Cat-Reactions", "Реакции врагов (баланс)");
         this.Text("TT-Cat-HUD", "Индикатор на экране");
         this.Text("TT-Cat-HalfSpin", "Полуоборот");
@@ -37,8 +37,11 @@ public class ThrowingTechRussian extends ModLocalizationPackage {
         this.Text("TT-Opt-Enabled", "Включить мод «Стили метания»");
         this.Text("TT-Desc-Enabled", "Добавляет стили метания ножей: Безоборотка, Полуоборот, Вращательное и Безоборотка+. Для каждой из 3 ячеек оружия можно настроить СВОЙ стиль прямо в колесе оружия (кнопки переключения гранат ◀/▶) или в бою быстрым двойным нажатием прицела (L2 / ПКМ). Ванильные перки (Жонглёр, возврат за крит/хэдшот, подбор с тела) не нарушаются. Автор: Илья Ульянов (khameleonium).");
 
-        this.Text("TT-Opt-ScaleWithCool", "Авто-баланс от ранга Хладнокровия");
-        this.Text("TT-Desc-ScaleWithCool", "ВКЛ (рекомендуется): ползунки ниже задают эталон для ранга «Профи» (Хладнокровие 9–14), а на «Новичке» (<9) штрафы усиливаются, на «Феномене» (15–19) и «Легенде» (20) — стили становятся ещё эффективнее. ВЫКЛ: используются ровно выставленные вами значения без привязки к Хладнокровию.");
+        this.Text("TT-Opt-ScaleWithCool", "Авто-баланс от уровня Хладнокровия");
+        this.Text("TT-Desc-ScaleWithCool", "ВКЛ (рекомендуется): эффективность стилей растёт вместе с вашим атрибутом Хладнокровие (ранги: Новичок < 9, Профи 9–14, Феномен 15–19, Легенда = 20). Ползунки ниже задают эталон для «Профи». ВЫКЛ: используются ровно выставленные вами значения без привязки к Хладнокровию.");
+
+        this.Text("TT-Opt-StdKnifeSpeed", "Безоборотка (стандарт): скорость полёта ножа (множитель)");
+        this.Text("TT-Desc-StdKnifeSpeed", "Управляет скоростью полёта ножа в обычном стиле «Безоборотка» (гравитация компенсируется автоматически, поэтому ванильная дальность броска НЕ меняется). По умолчанию: x1.0. Значения 0.55–0.75 делают полёт более тяжёлым и реалистичным.");
 
         this.Text("TT-Opt-DoubleTapSwitch", "Переключение стиля двойным нажатием прицела");
         this.Text("TT-Desc-DoubleTapSwitch", "ВЫКЛ (по умолчанию): переключение работает ТОЛЬКО через колесо выбора оружия (Alt / LB / L1) — исключает случайные переключения при прицеливании в бою. ВКЛ: добавляет переключение в бою быстрым двойным нажатием прицела (ПКМ / L2). В обоих режимах стиль запоминается отдельно под каждый нож в его ячейке (1, 2, 3)!");
@@ -183,12 +186,30 @@ public class ThrowingTechRussian extends ModLocalizationPackage {
         this.Text("TT-Opt-RotCdMult", "Откат возврата (множитель)");
         this.Text("TT-Desc-RotCdMult", "Рекомендуется (Профи): x1.0 (стандартный). С авто-балансом: Новичок x1.5, Профи и выше — x1.0.");
 
+        this.Text("TT-Opt-RotSpinMeters", "Нож: метров на 1 полный оборот");
+        this.Text("TT-Desc-RotSpinMeters", "В реальности нож при броске делает 1 оборот за ~2–3 м, но в игре скорость броска в 3–4 раза выше (~35–55 м/с), поэтому 2.0 м/об. может выглядеть «вертолётным» даже в слоу-мо. Рекомендуемое значение 4.0 м делает визуальное вращение плавным и киношным, не меняя реалистичные правила попадания (если привязка ниже выключена).");
+
+        this.Text("TT-Opt-RotSpinRules", "Привязать правила лезвие/рукоять и Глазомер к шагу вращения");
+        this.Text("TT-Desc-RotSpinRules", "ВЫКЛ (по умолчанию): ползунки шага вращения меняют ТОЛЬКО визуал — правила попадания и Глазомер сохраняют реалистичный ритм нечётных/чётных метров (1, 3, 5... = лезвие; 2, 4, 6... = рукоять). ВКЛ: и физика лезвие/рукоять, и подсказки Глазомера пересчитываются точно под ваш шаг вращения (пол-оборота = половина значения ползунка)!");
+
+        this.Text("TT-Opt-RotKnifeSpeed", "Нож: скорость полёта во Вращательном (множитель)");
+        this.Text("TT-Desc-RotKnifeSpeed", "Управляет скоростью полёта ножа во «Вращательном» стиле (гравитация компенсируется автоматически, поэтому максимальная дальность броска НЕ уменьшается!). По умолчанию: x1.0. Значения 0.55–0.75 делают полёт и вращение более весомыми, реалистичными и лучше читаемыми в слоу-мо.");
+
+        this.Text("TT-Opt-AxeSpinMeters", "Топор: метров на 1 полный оборот");
+        this.Text("TT-Desc-AxeSpinMeters", "Отдельный шаг визуального вращения для режима «Иммерсивное метание топора» (влияет на правила и Глазомер топора, если включён тумблер привязки выше). Рекомендуется (по умолчанию): 4.0 м.");
+
+        this.Text("TT-Opt-AxeSpeed", "Топор: скорость полёта (множитель)");
+        this.Text("TT-Desc-AxeSpeed", "Управляет скоростью полёта метательного топора при включённом иммерсивном режиме (дальностью сохраняется ванильной за счёт авто-компенсации гравитации). По умолчанию: x1.0 (ваниль). Значения 0.55–0.75 придают топору приятный «тяжёлый» полёт.");
+
         // 7. Безоборотка+
         this.Text("TT-Opt-NoSpinEnable", "Включить стиль «Безоборотка+»");
         this.Text("TT-Desc-NoSpinEnable", "Усиленный прямой бросок на повышенную дистанцию за счёт более долгого обычного возврата ножа (Жонглёр и подбор с тела работают мгновенно).");
 
         this.Text("TT-Opt-NoSpinRange", "Дальность броска (множитель)");
         this.Text("TT-Desc-NoSpinRange", "Рекомендуется (Профи): x2.0. С авто-балансом: Новичок x1.5, Феномен x2.2, Легенда x2.5.");
+
+        this.Text("TT-Opt-NoSpinSpeed", "Безоборотка+: скорость полёта ножа (множитель)");
+        this.Text("TT-Desc-NoSpinSpeed", "Управляет скоростью полёта ножа в стиле «Безоборотка+» (гравитация компенсируется автоматически, поэтому дальность броска НЕ уменьшается!). По умолчанию: x1.0. Значения 0.55–0.75 делают полёт ножа более плавным и киношным.");
 
         this.Text("TT-Opt-NoSpinCdMult", "Откат возврата (множитель)");
         this.Text("TT-Desc-NoSpinCdMult", "Во сколько раз дольше тикает обычный таймер возврата (Жонглёр и подбор с тела всегда мгновенны). Рекомендуется (Профи): x4.0. С авто-балансом: Новичок x5.5, Феномен x3.5, Легенда x3.0.");
@@ -206,7 +227,7 @@ public class ThrowingTechEnglish extends ModLocalizationPackage {
         // Mod & Categories
         this.Text("TT-Mod-Name", "Throwing Styles");
         this.Text("TT-Cat-General", "General Settings");
-        this.Text("TT-Cat-Ricochet", "Knife Ricochet (Legend)");
+        this.Text("TT-Cat-Ricochet", "Knife Ricochet (Cool 20 — Legend)");
         this.Text("TT-Cat-Reactions", "Enemy Reactions (Balance)");
         this.Text("TT-Cat-HUD", "HUD & Rangefinder");
         this.Text("TT-Cat-HalfSpin", "Half-Spin");
@@ -217,8 +238,11 @@ public class ThrowingTechEnglish extends ModLocalizationPackage {
         this.Text("TT-Opt-Enabled", "Enable Throwing Styles Mod");
         this.Text("TT-Desc-Enabled", "Adds 4 authentic knife-throwing styles: No-Spin (vanilla), Half-Spin, Rotational, and No-Spin+. Assign an independent style to each of your 3 weapon slots right in the Weapon Wheel (Alt / LB / L1 -> Q/E, scroll, or D-pad) or optionally via double-tap Aim. Fully compatible with vanilla perks (Juggler, crit/headshot returns, manual pickup). Author: Ilya Ulyanov (khameleonium).");
 
-        this.Text("TT-Opt-ScaleWithCool", "Auto-Scale with Cool Mastery Tier");
-        this.Text("TT-Desc-ScaleWithCool", "ON (recommended): sliders below define the Pro baseline (Cool 9–14). Novice (<9) increases penalties; Phenom (15–19) and Legend (20) boost range, accuracy, and recovery. OFF: uses your exact slider values regardless of Cool.");
+        this.Text("TT-Opt-ScaleWithCool", "Auto-Scale with Cool Attribute Level");
+        this.Text("TT-Desc-ScaleWithCool", "ON (recommended): style effectiveness scales with your Cool attribute (ranks: Novice < 9, Pro 9–14, Phenom 15–19, Legend = 20). Sliders below set the Pro baseline. OFF: uses your exact slider values regardless of Cool.");
+
+        this.Text("TT-Opt-StdKnifeSpeed", "No-Spin (Vanilla): Knife Flight Speed (Multiplier)");
+        this.Text("TT-Desc-StdKnifeSpeed", "Controls physical flight speed of standard No-Spin knives while preserving vanilla throw range via gravity compensation. Default: x1.0. Lower values (0.55–0.75) create a heavier, more realistic throw.");
 
         this.Text("TT-Opt-DoubleTapSwitch", "Switch Style via Double-Tap Aim");
         this.Text("TT-Desc-DoubleTapSwitch", "OFF (default): style switching works ONLY in the Weapon Wheel (Alt / LB / L1) to prevent accidental switches in combat. ON: also lets you cycle styles mid-combat by quickly double-tapping Aim (RMB / L2). Per-slot memory works in both modes.");
@@ -363,12 +387,30 @@ public class ThrowingTechEnglish extends ModLocalizationPackage {
         this.Text("TT-Opt-RotCdMult", "Return Cooldown Multiplier");
         this.Text("TT-Desc-RotCdMult", "Recommended (Pro): x1.0 (vanilla). With auto-scaling: Novice x1.5, Pro+ x1.0.");
 
+        this.Text("TT-Opt-RotSpinMeters", "Knife: Meters per Full Rotation");
+        this.Text("TT-Desc-RotSpinMeters", "In real life a thrown knife completes 1 spin per ~2–3 m, but Cyberpunk's throw velocity is 3–4x faster (~35–55 m/s), which can make 2.0 m/rev look 'helicopter-fast' even in slow-mo. Recommended default 4.0 m gives smooth, weighty cinematic rotation without changing realistic impact rules (when the sync toggle below is OFF).");
+
+        this.Text("TT-Opt-RotSpinRules", "Sync Blade/Handle Rules & Rangefinder to Spin Step");
+        this.Text("TT-Desc-RotSpinRules", "OFF (default): spin step sliders change VISUAL rotation only — impact physics and the Rangefinder keep the realistic odd/even 1 m rhythm (1, 3, 5... = blade; 2, 4, 6... = handle). ON: both blade/handle hit physics AND Rangefinder hints dynamically match your custom meters-per-rotation setting!");
+
+        this.Text("TT-Opt-RotKnifeSpeed", "Knife: Rotational Flight Speed (Multiplier)");
+        this.Text("TT-Desc-RotKnifeSpeed", "Controls physical flight speed of Rotational knives (gravity is auto-compensated so max throw range stays identical!). Default: x1.0. Lower values (0.55–0.75) create a heavier, more realistic throw with clearer spin in slow-mo.");
+
+        this.Text("TT-Opt-AxeSpinMeters", "Axe: Meters per Full Rotation");
+        this.Text("TT-Desc-AxeSpinMeters", "Separate spin distance for Immersive Axe Throwing (also affects axe impact rules & Rangefinder when the sync toggle above is ON). Recommended default: 4.0 m.");
+
+        this.Text("TT-Opt-AxeSpeed", "Axe: Flight Speed (Multiplier)");
+        this.Text("TT-Desc-AxeSpeed", "Controls flight speed for Immersive Axes while preserving vanilla throw range via gravity compensation. Default: x1.0 (vanilla). Lower values (0.55–0.75) give tomahawks a weighty, readable spin.");
+
         // 7. No-Spin+
         this.Text("TT-Opt-NoSpinEnable", "Enable No-Spin+ Style");
         this.Text("TT-Desc-NoSpinEnable", "High-powered straight long-range throw that always lands blade-first, balanced by stamina cost and a longer passive return cooldown (Juggler & manual pickup stay instant).");
 
         this.Text("TT-Opt-NoSpinRange", "Throw Range Multiplier");
         this.Text("TT-Desc-NoSpinRange", "Recommended (Pro): x2.0. With auto-scaling: Novice x1.5, Phenom x2.2, Legend x2.5.");
+
+        this.Text("TT-Opt-NoSpinSpeed", "No-Spin+: Knife Flight Speed (Multiplier)");
+        this.Text("TT-Desc-NoSpinSpeed", "Controls physical flight speed of No-Spin+ knives (gravity is auto-compensated so max throw range stays identical!). Default: x1.0. Lower values (0.55–0.75) give a heavier, more cinematic throw.");
 
         this.Text("TT-Opt-NoSpinCdMult", "Return Cooldown Multiplier");
         this.Text("TT-Desc-NoSpinCdMult", "Passive recovery multiplier (Juggler & manual pickup are always instant). Recommended (Pro): x4.0 (Novice x5.5, Phenom x3.5, Legend x3.0).");

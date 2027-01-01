@@ -95,6 +95,16 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.description", "TT-Desc-SoundRumble")
     public let enableSoundAndRumble: Bool = true;
 
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-General")
+    @runtimeProperty("ModSettings.category.order", "1")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-StdKnifeSpeed")
+    @runtimeProperty("ModSettings.description", "TT-Desc-StdKnifeSpeed")
+    @runtimeProperty("ModSettings.step", "0.05")
+    @runtimeProperty("ModSettings.min", "0.40")
+    @runtimeProperty("ModSettings.max", "1.50")
+    public let standardKnifeSpeedMult: Float = 1.0;
+
     // --- Рикошет ножа (открывается на ранге «Легенда» — Хладнокровие 20) ---
 
     @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
@@ -458,6 +468,53 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.max", "4.0")
     public let rotationalCooldownMult: Float = 1.0;
 
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
+    @runtimeProperty("ModSettings.category.order", "6")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotSpinMeters")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotSpinMeters")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "1.0")
+    @runtimeProperty("ModSettings.max", "10.0")
+    public let rotationalSpinMetersPerRev: Float = 4.0;
+
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
+    @runtimeProperty("ModSettings.category.order", "6")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotSpinRules")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotSpinRules")
+    public let rotationalSpinAffectsRules: Bool = false;
+
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
+    @runtimeProperty("ModSettings.category.order", "6")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-RotKnifeSpeed")
+    @runtimeProperty("ModSettings.description", "TT-Desc-RotKnifeSpeed")
+    @runtimeProperty("ModSettings.step", "0.05")
+    @runtimeProperty("ModSettings.min", "0.40")
+    @runtimeProperty("ModSettings.max", "1.50")
+    public let rotationalKnifeSpeedMult: Float = 1.0;
+
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
+    @runtimeProperty("ModSettings.category.order", "6")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AxeSpinMeters")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AxeSpinMeters")
+    @runtimeProperty("ModSettings.step", "0.5")
+    @runtimeProperty("ModSettings.min", "1.0")
+    @runtimeProperty("ModSettings.max", "10.0")
+    public let axeSpinMetersPerRev: Float = 4.0;
+
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-Rotational")
+    @runtimeProperty("ModSettings.category.order", "6")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-AxeSpeed")
+    @runtimeProperty("ModSettings.description", "TT-Desc-AxeSpeed")
+    @runtimeProperty("ModSettings.step", "0.05")
+    @runtimeProperty("ModSettings.min", "0.40")
+    @runtimeProperty("ModSettings.max", "1.50")
+    public let axeFlightSpeedMult: Float = 1.0;
+
     // --- Безоборотка+ ---
 
     @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
@@ -476,6 +533,16 @@ public class ThrowingTechConfig {
     @runtimeProperty("ModSettings.min", "1.0")
     @runtimeProperty("ModSettings.max", "4.0")
     public let noSpinRangeMult: Float = 2.0;
+
+    @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
+    @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
+    @runtimeProperty("ModSettings.category.order", "7")
+    @runtimeProperty("ModSettings.displayName", "TT-Opt-NoSpinSpeed")
+    @runtimeProperty("ModSettings.description", "TT-Desc-NoSpinSpeed")
+    @runtimeProperty("ModSettings.step", "0.05")
+    @runtimeProperty("ModSettings.min", "0.40")
+    @runtimeProperty("ModSettings.max", "1.50")
+    public let noSpinPlusSpeedMult: Float = 1.0;
 
     @runtimeProperty("ModSettings.mod", "TT-Mod-Name")
     @runtimeProperty("ModSettings.category", "TT-Cat-NoSpinPlus")
@@ -796,6 +863,7 @@ public class ThrowingTechSystem extends ScriptableSystem {
                 let whole: Int32 = tenths / 10;
                 let frac: Int32 = tenths - (whole * 10);
                 let distStr: String = IntToString(whole) + "." + IntToString(frac) + (ru ? " м" : " m");
+                let hintStr: String = "";
                 let color: HDRColor = new HDRColor(0.92, 0.96, 1.0, 0.88);
                 let style: EThrowingStyle = isKnife ? this.GetActiveStyle(player, weapon) : EThrowingStyle.Standard;
                 let tier: ECoolMasteryTier = this.GetCoolTier(player);
@@ -807,38 +875,35 @@ public class ThrowingTechSystem extends ScriptableSystem {
                         if dist <= effMax {
                             color = new HDRColor(0.30, 0.98, 0.55, 0.95);
                             if hasBoost {
-                                distStr = distStr + (ru ? " [РЫВОК]" : " [DASH]");
+                                hintStr = ru ? "(РЫВОК)" : "(DASH)";
                             }
                         } else {
                             color = new HDRColor(1.0, 0.25, 0.25, 0.95);
-                            distStr = distStr + (ru ? " [ДАЛЕКО]" : " [TOO FAR]");
+                            hintStr = ru ? "(ДАЛЕКО)" : "(TOO FAR)";
                         }
                     } else if isImmersiveAxe || Equals(style, EThrowingStyle.Rotational) {
-                        let dFrac: Float = dist - Cast<Float>(FloorF(dist));
-                        if dist >= 0.4 && AbsF(dFrac - 0.5) <= 0.1 {
+                        let zone: Int32 = this.EvaluateRotationalZone(dist, isImmersiveAxe);
+                        if zone == 0 {
                             color = new HDRColor(1.0, 0.88, 0.25, 0.95);
-                            distStr = distStr + " [50/50]";
+                            hintStr = "(50/50)";
+                        } else if zone == 1 {
+                            color = new HDRColor(0.35, 0.92, 1.0, 0.95);
+                            hintStr = ru ? "(ЛЕЗВИЕ)" : "(BLADE)";
                         } else {
-                            let nearestInt: Int32 = RoundMath(dist);
-                            if nearestInt <= 1 || (nearestInt % 2) == 1 {
-                                color = new HDRColor(0.35, 0.92, 1.0, 0.95);
-                                distStr = distStr + (ru ? " [ЛЕЗВИЕ]" : " [BLADE]");
-                            } else {
-                                color = new HDRColor(1.0, 0.58, 0.18, 0.95);
-                                distStr = distStr + (ru ? " [РУКОЯТЬ]" : " [HANDLE]");
-                            }
+                            color = new HDRColor(1.0, 0.58, 0.18, 0.95);
+                            hintStr = ru ? "(РУКОЯТЬ)" : "(HANDLE)";
                         }
                     } else if Equals(style, EThrowingStyle.ExtendedNoSpin) {
                         if cfg.noSpinEnableStaminaCost && cfg.noSpinStaminaCostPct > 0 && !RPGManager.HasStatFlag(player, gamedataStatType.CanIgnoreStamina) {
                             let curStam: Float = GameInstance.GetStatPoolsSystem(game).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Stamina, true);
                             if curStam < Cast<Float>(cfg.noSpinStaminaCostPct) {
                                 color = new HDRColor(1.0, 0.25, 0.25, 0.95);
-                                distStr = distStr + (ru ? " [МАЛО ВЫНОСЛ.]" : " [LOW STAMINA]");
+                                hintStr = ru ? "(МАЛО ВЫНОСЛ.)" : "(LOW STAMINA)";
                             }
                         }
                     }
                 }
-                this.m_crosshairContainer.TT_UpdateRangefinder(distStr, color);
+                this.m_crosshairContainer.TT_UpdateRangefinder(distStr, hintStr, color);
             } else {
                 this.m_crosshairContainer.TT_HideRangefinder();
             }
@@ -1241,20 +1306,41 @@ public class ThrowingTechSystem extends ScriptableSystem {
         }
     }
 
+    public func GetCoolLevel(player: ref<PlayerPuppet>) -> Int32 {
+        if !IsDefined(player) {
+            return 0;
+        }
+        let devData: ref<PlayerDevelopmentData> = PlayerDevelopmentSystem.GetData(player);
+        if !IsDefined(devData) {
+            return 0;
+        }
+        return devData.GetAttributePoints(gamedataAttributeDataType.CoolAttributeData);
+    }
+
     public func GetCoolTier(player: ref<PlayerPuppet>) -> ECoolMasteryTier {
         let cfg: ref<ThrowingTechConfig> = this.GetConfig();
         if !cfg.scaleWithCool || !IsDefined(player) {
             return ECoolMasteryTier.Pro;
         }
-        let devData: ref<PlayerDevelopmentData> = PlayerDevelopmentSystem.GetData(player);
-        if !IsDefined(devData) {
-            return ECoolMasteryTier.Pro;
-        }
-        let cool: Int32 = devData.GetAttributePoints(gamedataAttributeDataType.CoolAttributeData);
+        let cool: Int32 = this.GetCoolLevel(player);
         if cool >= 20 { return ECoolMasteryTier.Legend; }
         if cool >= 15 { return ECoolMasteryTier.Phenom; }
         if cool >= 9  { return ECoolMasteryTier.Pro; }
         return ECoolMasteryTier.Novice;
+    }
+
+    public func GetCoolStatusLine(player: ref<PlayerPuppet>, tier: ECoolMasteryTier, verbose: Bool) -> String {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if !cfg.scaleWithCool {
+            return "";
+        }
+        let ru: Bool = this.IsRussianUI();
+        let cool: Int32 = this.GetCoolLevel(player);
+        let rankTag: String = this.GetTierTag(tier);
+        if verbose {
+            return (ru ? "Текущий уровень Хладнокровия: " : "Current Cool Level: ") + IntToString(cool) + " (" + rankTag + ")";
+        }
+        return (ru ? "Хладнокровие: " : "Cool: ") + IntToString(cool) + " (" + rankTag + ")";
     }
 
     public func IsRussianUI() -> Bool {
@@ -1533,20 +1619,46 @@ public class ThrowingTechSystem extends ScriptableSystem {
         return this.CycleStyleForSlot(slotIdx, 1, player);
     }
 
-    public func RollRotationalButtHit(hitDist: Float, tier: ECoolMasteryTier) -> Bool {
-        let primaryChance: Float = this.GetRotationalPrimaryChance(tier);
-        let frac: Float = hitDist - Cast<Float>(FloorF(hitDist));
-        let tipChance: Float = primaryChance;
+    public func GetVisualSpinMetersPerRev(isAxe: Bool) -> Float {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        let v: Float = isAxe ? cfg.axeSpinMetersPerRev : cfg.rotationalSpinMetersPerRev;
+        return ClampF(v, 1.0, 10.0);
+    }
 
-        if hitDist >= 0.4 && AbsF(frac - 0.5) <= 0.1 {
+    public func GetRuleSpinMetersPerRev(isAxe: Bool) -> Float {
+        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
+        if cfg.rotationalSpinAffectsRules {
+            return this.GetVisualSpinMetersPerRev(isAxe);
+        }
+        return 2.0;
+    }
+
+    // Единый расчёт зоны для Вращательного стиля / Иммерсивного топора (и для физики, и для Глазомера):
+    // 0 = стык 50/50, 1 = ЛЕЗВИЕ (нечётные полушаги), 2 = РУКОЯТЬ (чётные полушаги)
+    public func EvaluateRotationalZone(hitDist: Float, isAxe: Bool) -> Int32 {
+        let halfStep: Float = MaxF(0.25, this.GetRuleSpinMetersPerRev(isAxe) * 0.5);
+        let units: Float = hitDist / halfStep;
+        let frac: Float = units - Cast<Float>(FloorF(units));
+        if units >= 0.4 && AbsF(frac - 0.5) <= 0.1 {
+            return 0;
+        }
+        let nearestInt: Int32 = RoundMath(units);
+        if nearestInt <= 1 || (nearestInt % 2) == 1 {
+            return 1;
+        }
+        return 2;
+    }
+
+    public func RollRotationalButtHit(hitDist: Float, tier: ECoolMasteryTier, isAxe: Bool) -> Bool {
+        let primaryChance: Float = this.GetRotationalPrimaryChance(tier);
+        let zone: Int32 = this.EvaluateRotationalZone(hitDist, isAxe);
+        let tipChance: Float = primaryChance;
+        if zone == 0 {
             tipChance = 0.50;
+        } else if zone == 1 {
+            tipChance = primaryChance;
         } else {
-            let nearestInt: Int32 = RoundMath(hitDist);
-            if nearestInt <= 1 || (nearestInt % 2) == 1 {
-                tipChance = primaryChance;
-            } else {
-                tipChance = 1.0 - primaryChance;
-            }
+            tipChance = 1.0 - primaryChance;
         }
         return RandF() > tipChance;
     }
@@ -1561,18 +1673,16 @@ public class ThrowingTechSystem extends ScriptableSystem {
     }
 
     public func GetStyleHudTag(style: EThrowingStyle, tier: ECoolMasteryTier) -> String {
-        let cfg: ref<ThrowingTechConfig> = this.GetConfig();
         let ru: Bool = this.IsRussianUI();
-        let tierSuffix: String = cfg.scaleWithCool ? (" [" + this.GetTierTag(tier) + "]") : "";
         switch style {
             case EThrowingStyle.HalfSpin:
-                return (ru ? "ПОЛУОБОРОТ (<= " : "HALF-SPIN (<= ") + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + (ru ? " м)" : " m)") + tierSuffix;
+                return (ru ? "ПОЛУОБОРОТ (<= " : "HALF-SPIN (<= ") + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + (ru ? " м)" : " m)");
             case EThrowingStyle.Rotational:
-                return (ru ? "ВРАЩАТЕЛЬНОЕ (x" : "ROTATIONAL (x") + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + ")" + tierSuffix;
+                return (ru ? "ВРАЩАТЕЛЬНОЕ (x" : "ROTATIONAL (x") + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + ")";
             case EThrowingStyle.ExtendedNoSpin:
-                return (ru ? "БЕЗОБОРОТКА+ (x" : "NO-SPIN+ (x") + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + ")" + tierSuffix;
+                return (ru ? "БЕЗОБОРОТКА+ (x" : "NO-SPIN+ (x") + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + ")";
             default:
-                return (ru ? "БЕЗОБОРОТКА" : "NO-SPIN") + tierSuffix;
+                return ru ? "БЕЗОБОРОТКА" : "NO-SPIN";
         }
     }
 
@@ -1585,10 +1695,11 @@ public class ThrowingTechSystem extends ScriptableSystem {
                 }
                 return "Up to " + FloatToStringPrec(this.GetHalfSpinMaxDist(tier), 1) + " m: 1-shot / x" + FloatToStringPrec(this.GetHalfSpinBossMult(tier), 1) + " bosses | cd x" + FloatToStringPrec(this.GetHalfSpinCooldownMult(tier), 1);
             case EThrowingStyle.Rotational:
+                let spinM: String = FloatToStringPrec(this.GetRuleSpinMetersPerRev(false), 1);
                 if ru {
-                    return "Дальн. x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 об./2м | остриё/шок " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
+                    return "Дальн. x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 об./" + spinM + "м | остриё/шок " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
                 }
-                return "Range x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 spin/2m | blade/stun " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
+                return "Range x" + FloatToStringPrec(this.GetRotationalRangeMult(tier), 1) + " | 1 spin/" + spinM + "m | blade/stun " + IntToString(RoundMath(this.GetRotationalPrimaryChance(tier) * 100.0)) + "%";
             case EThrowingStyle.ExtendedNoSpin:
                 if ru {
                     return "Дальн. x" + FloatToStringPrec(this.GetNoSpinRangeMult(tier), 1) + " | откат x" + FloatToStringPrec(this.GetNoSpinCooldownMult(tier), 1);
@@ -2191,6 +2302,9 @@ private let m_ttWheelHeader: ref<inkText>;
 private let m_ttWheelStyleText: ref<inkText>;
 
 @addField(RadialWheelController)
+private let m_ttWheelTierText: ref<inkText>;
+
+@addField(RadialWheelController)
 private let m_ttWheelDescText: ref<inkText>;
 
 @addField(RadialWheelController)
@@ -2211,7 +2325,7 @@ private func TT_EnsureWheelBanner() -> Void {
     panel.SetFitToContent(false);
     panel.SetAnchor(inkEAnchor.BottomCenter);
     panel.SetAnchorPoint(new Vector2(0.5, 1.0));
-    panel.SetSize(new Vector2(640.0, 124.0));
+    panel.SetSize(new Vector2(680.0, 154.0));
     panel.SetMargin(new inkMargin(0.0, 0.0, 0.0, 165.0));
     panel.SetVisible(false);
 
@@ -2222,14 +2336,14 @@ private func TT_EnsureWheelBanner() -> Void {
 
     let accent = new inkRectangle();
     accent.SetAnchor(inkEAnchor.TopLeft);
-    accent.SetSize(new Vector2(640.0, 4.0));
+    accent.SetSize(new Vector2(680.0, 4.0));
     accent.SetTintColor(new HDRColor(0.32, 0.92, 1.0, 0.95));
     accent.Reparent(panel);
 
     let hdr = new inkText();
     hdr.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
     hdr.SetFontStyle(n"Semi-Bold");
-    hdr.SetFontSize(22);
+    hdr.SetFontSize(21);
     hdr.SetAnchor(inkEAnchor.TopCenter);
     hdr.SetAnchorPoint(new Vector2(0.5, 0.0));
     hdr.SetMargin(new inkMargin(0.0, 12.0, 0.0, 0.0));
@@ -2241,16 +2355,27 @@ private func TT_EnsureWheelBanner() -> Void {
     styleTxt.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
     styleTxt.SetFontStyle(n"Bold");
     styleTxt.SetFontSize(34);
-    styleTxt.SetAnchor(inkEAnchor.Centered);
-    styleTxt.SetAnchorPoint(new Vector2(0.5, 0.5));
-    styleTxt.SetMargin(new inkMargin(0.0, 2.0, 0.0, 0.0));
+    styleTxt.SetAnchor(inkEAnchor.TopCenter);
+    styleTxt.SetAnchorPoint(new Vector2(0.5, 0.0));
+    styleTxt.SetMargin(new inkMargin(0.0, 42.0, 0.0, 0.0));
     styleTxt.SetFitToContent(true);
     styleTxt.Reparent(panel);
+
+    let tierTxt = new inkText();
+    tierTxt.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
+    tierTxt.SetFontStyle(n"Semi-Bold");
+    tierTxt.SetFontSize(20);
+    tierTxt.SetAnchor(inkEAnchor.TopCenter);
+    tierTxt.SetAnchorPoint(new Vector2(0.5, 0.0));
+    tierTxt.SetMargin(new inkMargin(0.0, 86.0, 0.0, 0.0));
+    tierTxt.SetTintColor(new HDRColor(0.82, 0.90, 0.96, 0.92));
+    tierTxt.SetFitToContent(true);
+    tierTxt.Reparent(panel);
 
     let descTxt = new inkText();
     descTxt.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
     descTxt.SetFontStyle(n"Medium");
-    descTxt.SetFontSize(21);
+    descTxt.SetFontSize(20);
     descTxt.SetAnchor(inkEAnchor.BottomCenter);
     descTxt.SetAnchorPoint(new Vector2(0.5, 1.0));
     descTxt.SetMargin(new inkMargin(0.0, 0.0, 0.0, 10.0));
@@ -2262,6 +2387,7 @@ private func TT_EnsureWheelBanner() -> Void {
     this.m_ttWheelPanel = panel;
     this.m_ttWheelHeader = hdr;
     this.m_ttWheelStyleText = styleTxt;
+    this.m_ttWheelTierText = tierTxt;
     this.m_ttWheelDescText = descTxt;
     this.m_ttWheelAccent = accent;
 }
@@ -2325,6 +2451,13 @@ private func TT_UpdateWheelStyleBanner() -> Void {
     this.m_ttWheelStyleText.SetText("◄   " + sys.GetStyleHudTag(style, tier) + "   ►");
     this.m_ttWheelStyleText.SetTintColor(color);
     this.m_ttWheelAccent.SetTintColor(color);
+    let coolLine: String = sys.GetCoolStatusLine(player, tier, true);
+    if StrLen(coolLine) > 0 {
+        this.m_ttWheelTierText.SetText(coolLine);
+        this.m_ttWheelTierText.SetVisible(true);
+    } else {
+        this.m_ttWheelTierText.SetVisible(false);
+    }
     this.m_ttWheelDescText.SetText(sys.GetStyleShortDesc(style, tier));
     this.m_ttWheelPanel.SetVisible(true);
 }
@@ -2434,6 +2567,9 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
 @addField(WeaponRosterGameController)
 private let m_ttRosterLabel: ref<inkText>;
 
+@addField(WeaponRosterGameController)
+private let m_ttRosterTierLabel: ref<inkText>;
+
 @addMethod(WeaponRosterGameController)
 public func TT_RefreshStyleLabel() -> Void {
     if !IsDefined(this.m_ttRosterLabel) {
@@ -2445,30 +2581,44 @@ public func TT_RefreshStyleLabel() -> Void {
     }
     if !IsDefined(player) {
         this.m_ttRosterLabel.SetVisible(false);
+        if IsDefined(this.m_ttRosterTierLabel) { this.m_ttRosterTierLabel.SetVisible(false); }
         return;
     }
     let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(player.GetGame());
     if !IsDefined(sys) || !sys.HasAnyCustomEnabled() {
         this.m_ttRosterLabel.SetVisible(false);
+        if IsDefined(this.m_ttRosterTierLabel) { this.m_ttRosterTierLabel.SetVisible(false); }
         return;
     }
     let cfg: ref<ThrowingTechConfig> = sys.GetConfig();
     if !cfg.showHudLabel {
         this.m_ttRosterLabel.SetVisible(false);
+        if IsDefined(this.m_ttRosterTierLabel) { this.m_ttRosterTierLabel.SetVisible(false); }
         return;
     }
     let activeWeapon: ref<WeaponObject> = ScriptedPuppet.GetActiveWeapon(player);
     if !sys.IsKnifeWeapon(activeWeapon) {
         this.m_ttRosterLabel.SetVisible(false);
+        if IsDefined(this.m_ttRosterTierLabel) { this.m_ttRosterTierLabel.SetVisible(false); }
         return;
     }
 
     let style: EThrowingStyle = sys.GetActiveStyle(player, activeWeapon);
     let tier: ECoolMasteryTier = sys.GetCoolTier(player);
+    let coolLine: String = sys.GetCoolStatusLine(player, tier, false);
+    let hasCoolLine: Bool = StrLen(coolLine) > 0 && IsDefined(this.m_ttRosterTierLabel);
+    let tierFontSize: Int32 = Max(13, cfg.hudFontSize - 6);
+    let baseTop: Float = 60.0 - cfg.hudOffsetY;
+
     this.m_ttRosterLabel.SetFontSize(cfg.hudFontSize);
-    this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, 60.0 - cfg.hudOffsetY, cfg.hudOffsetX, 0.0));
+    if hasCoolLine {
+        this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, baseTop - Cast<Float>(tierFontSize + 5), cfg.hudOffsetX, 0.0));
+    } else {
+        this.m_ttRosterLabel.SetMargin(new inkMargin(0.0, baseTop, cfg.hudOffsetX, 0.0));
+    }
+
     if sys.IsLowStaminaFlashActive(player.GetGame()) {
-        let lowTag: String = sys.IsRussianUI() ? "  [МАЛО ВЫНОСЛ.]" : "  [LOW STAMINA]";
+        let lowTag: String = sys.IsRussianUI() ? "  (МАЛО ВЫНОСЛ.)" : "  (LOW STAMINA)";
         this.m_ttRosterLabel.SetText(sys.GetStyleHudTag(style, tier) + lowTag);
         this.m_ttRosterLabel.SetTintColor(new HDRColor(1.0, 0.22, 0.22, 1.0));
     } else {
@@ -2476,6 +2626,18 @@ public func TT_RefreshStyleLabel() -> Void {
         this.m_ttRosterLabel.SetTintColor(sys.GetStyleColor(style));
     }
     this.m_ttRosterLabel.SetVisible(true);
+
+    if IsDefined(this.m_ttRosterTierLabel) {
+        if hasCoolLine {
+            this.m_ttRosterTierLabel.SetFontSize(tierFontSize);
+            this.m_ttRosterTierLabel.SetMargin(new inkMargin(0.0, baseTop, cfg.hudOffsetX, 0.0));
+            this.m_ttRosterTierLabel.SetText(coolLine);
+            this.m_ttRosterTierLabel.SetTintColor(new HDRColor(0.82, 0.90, 0.96, 0.88));
+            this.m_ttRosterTierLabel.SetVisible(true);
+        } else {
+            this.m_ttRosterTierLabel.SetVisible(false);
+        }
+    }
 }
 
 @wrapMethod(WeaponRosterGameController)
@@ -2495,16 +2657,25 @@ protected cb func OnInitialize() -> Bool {
             lbl.SetAnchorPoint(new Vector2(1.0, 1.0));
             lbl.SetHAlign(inkEHorizontalAlign.Right);
             lbl.SetVAlign(inkEVerticalAlign.Bottom);
-            // Позиция надписи НАД иконками оружия/персонажа (привязка к правому верхнему углу блока):
-            // new inkMargin(left, top, right, bottom)
-            //   1-е (left)   — не влияет, оставить 0.0
-            //   2-е (top)    — высота: меньше/в минус (-40.0) = ВЫШЕ, больше (+20.0) = НИЖЕ
-            //   3-е (right)  — горизонталь: больше (80.0) = ЛЕВЕЕ, меньше/в минус = ПРАВЕЕ
-            //   4-е (bottom) — не влияет, оставить 0.0
             lbl.SetMargin(new inkMargin(0.0, 10.0, 0.0, 0.0));
             lbl.SetVisible(false);
             lbl.Reparent(parent);
             this.m_ttRosterLabel = lbl;
+
+            let tierLbl = new inkText();
+            tierLbl.SetName(n"TT_RosterTierLabel");
+            tierLbl.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
+            tierLbl.SetFontStyle(n"Semi-Bold");
+            tierLbl.SetFontSize(20);
+            tierLbl.SetFitToContent(true);
+            tierLbl.SetAnchor(inkEAnchor.TopRight);
+            tierLbl.SetAnchorPoint(new Vector2(1.0, 1.0));
+            tierLbl.SetHAlign(inkEHorizontalAlign.Right);
+            tierLbl.SetVAlign(inkEVerticalAlign.Bottom);
+            tierLbl.SetMargin(new inkMargin(0.0, 34.0, 0.0, 0.0));
+            tierLbl.SetVisible(false);
+            tierLbl.Reparent(parent);
+            this.m_ttRosterTierLabel = tierLbl;
         }
     }
     return ret;
@@ -2540,8 +2711,11 @@ private func Unfold() -> Void {
 @addField(gameuiCrosshairContainerController)
 private let m_ttRangeLabel: ref<inkText>;
 
+@addField(gameuiCrosshairContainerController)
+private let m_ttRangeHintLabel: ref<inkText>;
+
 @addMethod(gameuiCrosshairContainerController)
-public func TT_UpdateRangefinder(text: String, color: HDRColor) -> Void {
+public func TT_UpdateRangefinder(distText: String, hintText: String, color: HDRColor) -> Void {
     if !IsDefined(this.m_ttRangeLabel) {
         let root: ref<inkCompoundWidget> = this.GetRootCompoundWidget();
         if IsDefined(root) {
@@ -2559,12 +2733,36 @@ public func TT_UpdateRangefinder(text: String, color: HDRColor) -> Void {
             lbl.SetVisible(false);
             lbl.Reparent(root);
             this.m_ttRangeLabel = lbl;
+
+            let hintLbl = new inkText();
+            hintLbl.SetName(n"TT_RangefinderHintLabel");
+            hintLbl.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
+            hintLbl.SetFontStyle(n"Semi-Bold");
+            hintLbl.SetFontSize(18);
+            hintLbl.SetFitToContent(true);
+            hintLbl.SetAnchor(inkEAnchor.Centered);
+            hintLbl.SetAnchorPoint(new Vector2(0.5, 0.0));
+            hintLbl.SetHAlign(inkEHorizontalAlign.Center);
+            hintLbl.SetVAlign(inkEVerticalAlign.Top);
+            hintLbl.SetMargin(new inkMargin(0.0, 68.0, 0.0, 0.0));
+            hintLbl.SetVisible(false);
+            hintLbl.Reparent(root);
+            this.m_ttRangeHintLabel = hintLbl;
         }
     }
     if IsDefined(this.m_ttRangeLabel) {
-        this.m_ttRangeLabel.SetText(text);
+        this.m_ttRangeLabel.SetText(distText);
         this.m_ttRangeLabel.SetTintColor(color);
         this.m_ttRangeLabel.SetVisible(true);
+    }
+    if IsDefined(this.m_ttRangeHintLabel) {
+        if StrLen(hintText) > 0 {
+            this.m_ttRangeHintLabel.SetText(hintText);
+            this.m_ttRangeHintLabel.SetTintColor(color);
+            this.m_ttRangeHintLabel.SetVisible(true);
+        } else {
+            this.m_ttRangeHintLabel.SetVisible(false);
+        }
     }
 }
 
@@ -2572,6 +2770,9 @@ public func TT_UpdateRangefinder(text: String, color: HDRColor) -> Void {
 public func TT_HideRangefinder() -> Void {
     if IsDefined(this.m_ttRangeLabel) {
         this.m_ttRangeLabel.SetVisible(false);
+    }
+    if IsDefined(this.m_ttRangeHintLabel) {
+        this.m_ttRangeHintLabel.SetVisible(false);
     }
 }
 
@@ -2849,7 +3050,7 @@ protected func EvaluateCollision(defaultOnCollisionAction: gameprojectileOnColli
                     let hitDist: Float = this.m_ttMelee.TT_GetExactHitDist(params.position);
                     let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.m_ttMelee.GetGame());
                     if IsDefined(sys) {
-                        this.m_ttMelee.m_ttButtHit = sys.RollRotationalButtHit(hitDist, this.m_ttMelee.m_ttTier);
+                        this.m_ttMelee.m_ttButtHit = sys.RollRotationalButtHit(hitDist, this.m_ttMelee.m_ttTier, this.m_ttMelee.m_ttIsAxeRule);
                     }
                 }
                 if this.m_ttMelee.m_ttButtHit {
@@ -3233,10 +3434,24 @@ protected cb func OnProjectileInitialize(eventData: ref<gameprojectileSetUpEvent
 
 @wrapMethod(MeleeProjectile)
 protected func ExecuteParabolicLaunch(eventData: ref<gameprojectileShootEvent>) -> Void {
+    let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+    let speedMult: Float = 1.0;
+    if IsDefined(sys) {
+        let cfgSpd: ref<ThrowingTechConfig> = sys.GetConfig();
+        if this.m_ttIsAxeRule {
+            speedMult = ClampF(cfgSpd.axeFlightSpeedMult, 0.40, 1.50);
+        } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) {
+            speedMult = ClampF(cfgSpd.rotationalKnifeSpeedMult, 0.40, 1.50);
+        } else if Equals(this.m_ttStyle, EThrowingStyle.ExtendedNoSpin) {
+            speedMult = ClampF(cfgSpd.noSpinPlusSpeedMult, 0.40, 1.50);
+        } else if Equals(this.m_ttStyle, EThrowingStyle.Standard) && sys.IsKnifeWeapon(this.m_weapon as WeaponObject) {
+            speedMult = ClampF(cfgSpd.standardKnifeSpeedMult, 0.40, 1.50);
+        }
+    }
+    let hasCustomSpeed: Bool = AbsF(speedMult - 1.0) > 0.01;
     let isLongStyle: Bool = Equals(this.m_ttStyle, EThrowingStyle.Rotational) || Equals(this.m_ttStyle, EThrowingStyle.ExtendedNoSpin);
     let isMomentumHalfSpin: Bool = Equals(this.m_ttStyle, EThrowingStyle.HalfSpin) && this.m_ttHalfSpinMomentum;
-    if isLongStyle || this.m_ttCanRicochet || isMomentumHalfSpin {
-        let sys: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+    if isLongStyle || this.m_ttCanRicochet || isMomentumHalfSpin || hasCustomSpeed {
         let rangeMult: Float = 1.0;
         if isLongStyle && IsDefined(sys) {
             rangeMult = Equals(this.m_ttStyle, EThrowingStyle.Rotational)
@@ -3246,8 +3461,9 @@ protected func ExecuteParabolicLaunch(eventData: ref<gameprojectileShootEvent>) 
             // Импульс броска в Рывке/подкате: нож летит энергичнее (~1.18x скорости)
             rangeMult = 1.38;
         }
-        let velMult: Float = SqrtF(rangeMult);
-        let gravMult: Float = 1.0 / rangeMult;
+        // Компенсируем гравитацию на speedMult^2, чтобы изменение скорости НЕ меняло дальность броска!
+        let velMult: Float = SqrtF(rangeMult) * speedMult;
+        let gravMult: Float = (speedMult * speedMult) / rangeMult;
         let gravitySimulation: Float = this.GetProjectileTweakDBFloatParameter("gravitySimulation") * this.m_gravitySimulationMult * gravMult;
         let startVelocity: Float = this.GetProjectileTweakDBFloatParameter("startVelocity") * velMult;
         // КРИТИЧНО: для рикошета ставим сохранение энергии 0.80 СРАЗУ при запуске (иначе ванильный 0.05 гасит нож в ноль у стены!)
@@ -3270,7 +3486,19 @@ protected func ExecuteParabolicLaunch(eventData: ref<gameprojectileShootEvent>) 
 
 @wrapMethod(MeleeProjectile)
 protected cb func OnShootTarget(eventData: ref<gameprojectileShootTargetEvent>) -> Bool {
-    if NotEquals(this.m_ttStyle, EThrowingStyle.Standard) || this.m_ttCanRicochet {
+    let customSpeed: Bool = false;
+    let sysSpd: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+    if IsDefined(sysSpd) {
+        let cfgSpd: ref<ThrowingTechConfig> = sysSpd.GetConfig();
+        if this.m_ttIsAxeRule && AbsF(cfgSpd.axeFlightSpeedMult - 1.0) > 0.01 {
+            customSpeed = true;
+        } else if Equals(this.m_ttStyle, EThrowingStyle.Standard)
+            && sysSpd.IsKnifeWeapon(this.m_weapon as WeaponObject)
+            && AbsF(cfgSpd.standardKnifeSpeedMult - 1.0) > 0.01 {
+            customSpeed = true;
+        }
+    }
+    if NotEquals(this.m_ttStyle, EThrowingStyle.Standard) || this.m_ttCanRicochet || customSpeed {
         this.ExecuteParabolicLaunch(eventData);
         return true;
     }
@@ -3331,7 +3559,9 @@ protected cb func OnTick(eventData: ref<gameprojectileTickEvent>) -> Bool {
         }
     } else if Equals(this.m_ttStyle, EThrowingStyle.Rotational) || this.m_ttIsAxeRule {
         if !this.m_ttButtHit {
-            let angleDeg: Float = -(this.m_ttTraveledDist / 2.0) * 360.0;
+            let sysSpin: ref<ThrowingTechSystem> = ThrowingTechSystem.Get(this.GetGame());
+            let spinStep: Float = IsDefined(sysSpin) ? sysSpin.GetVisualSpinMetersPerRev(this.m_ttIsAxeRule) : 2.0;
+            let angleDeg: Float = -(this.m_ttTraveledDist / spinStep) * 360.0;
             TTMeshHelper.ApplySpinAngle(this.m_ttMeshSnapshots, angleDeg);
         }
     }
@@ -3587,12 +3817,12 @@ private func ModifyHitData(hitEvent: ref<gameHitEvent>) -> Void {
                 if !proj.m_ttButtRollDone {
                     proj.m_ttButtRollDone = true;
                     if IsDefined(sys) {
-                        proj.m_ttButtHit = sys.RollRotationalButtHit(hitDist, activeTier);
+                        proj.m_ttButtHit = sys.RollRotationalButtHit(hitDist, activeTier, isAxeRule);
                     }
                 }
                 isButtHit = proj.m_ttButtHit;
             } else if IsDefined(sys) {
-                isButtHit = sys.RollRotationalButtHit(hitDist, activeTier);
+                isButtHit = sys.RollRotationalButtHit(hitDist, activeTier, isAxeRule);
             }
 
             if isButtHit {
