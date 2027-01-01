@@ -115,7 +115,8 @@ end
 
 local function isPausedOrMenu(timeSystem)
     if isOverlayOpen then return true end
-    if timeSystem and timeSystem:IsPausedState() then return true end
+    -- ВАЖНО: НЕ проверяем timeSystem:IsPausedState()! В Cyberpunk 2077 IsPausedState() означает лишь
+    -- заморозку 24-часовых часов времени суток квестом, а НЕ паузу игры!
     local okP, paused = pcall(function()
         local sc = GetSingleton("inkMenuScenario")
         if not sc then return false end
@@ -126,6 +127,9 @@ local function isPausedOrMenu(timeSystem)
     if uiDefs then
         local bbUI = Game.GetBlackboardSystem():Get(uiDefs)
         if bbUI and bbUI:GetBool(uiDefs.IsInMenu) then return true end
+    end
+    if timeSystem and timeSystem:IsTimeDilationActive() and (timeSystem:GetActiveTimeDilation() or 1.0) <= 0.0001 then
+        return true
     end
     return false
 end

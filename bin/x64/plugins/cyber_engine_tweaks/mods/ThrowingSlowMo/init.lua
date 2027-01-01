@@ -185,7 +185,9 @@ end
 
 local function isGamePausedOrMenu(timeSystem)
     if isOverlayOpen then return true end
-    if timeSystem and timeSystem:IsPausedState() then return true end
+    -- ВАЖНО: НЕ проверяем timeSystem:IsPausedState()! В Cyberpunk 2077 IsPausedState() означает лишь
+    -- заморозку 24-часовых часов времени суток квестом (например, побег с Сойкой в Phantom Liberty),
+    -- а НЕ паузу игры!
 
     local okPaused, paused = pcall(function()
         local scenario = GetSingleton("inkMenuScenario")
@@ -201,6 +203,10 @@ local function isGamePausedOrMenu(timeSystem)
         if bbUI and bbUI:GetBool(uiDefs.IsInMenu) then
             return true
         end
+    end
+
+    if timeSystem and timeSystem:IsTimeDilationActive() and (timeSystem:GetActiveTimeDilation() or 1.0) <= 0.0001 then
+        return true
     end
 
     return false
@@ -472,6 +478,13 @@ registerForEvent("onInit", function()
     saveSettings()
     setupMenu()
     currentPercent = settings.standSlowdownPercent
+
+    pcall(function()
+        local tsInit = Game.GetTimeSystem()
+        if tsInit and tsInit:IsTimeDilationActive(REASON) then
+            tsInit:UnsetTimeDilation(REASON)
+        end
+    end)
 
     -- КРИТИЧНО для 100% совместимости с Керензиковым, Синаптическим ускорителем и др.:
     -- ванильный TimeDilationHelper отказывается запускаться, если IsTimeDilationActive() == true.

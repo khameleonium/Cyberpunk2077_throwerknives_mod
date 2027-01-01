@@ -1254,11 +1254,38 @@ local function isLastLivingEnemy(player, target)
     return okCheck and result == true
 end
 
+local function isGamePausedOrMenu(ts)
+    if isOverlayOpen then return true end
+    -- ВАЖНО: НЕ проверяем ts:IsPausedState()! В Cyberpunk 2077 IsPausedState() означает лишь
+    -- заморозку 24-часовых часов времени суток квестом (например, побег с Сойкой в Phantom Liberty),
+    -- а НЕ паузу игры!
+    local okPaused, paused = pcall(function()
+        local sc = GetSingleton("inkMenuScenario")
+        if not sc then return false end
+        local h = sc:GetSystemRequestsHandler()
+        return h and h:IsGamePaused()
+    end)
+    if okPaused and paused then return true end
+
+    if uiDefs then
+        local bbUI = Game.GetBlackboardSystem():Get(uiDefs)
+        if bbUI and bbUI:GetBool(uiDefs.IsInMenu) then
+            return true
+        end
+    end
+
+    if ts and ts:IsTimeDilationActive() and (ts:GetActiveTimeDilation() or 1.0) <= 0.0001 then
+        return true
+    end
+
+    return false
+end
+
 -- Запуск для метательного оружия (реальный летящий нож/топор)
 local function tryStartThrowableKillCam(projectile, eventData, trackedTarget)
     if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
     if not (settings.allWeapons or settings.allowThrowable) then return end
-    if isOverlayOpen then return end
+    if isGamePausedOrMenu(Game.GetTimeSystem()) then return end
 
     local player = Game.GetPlayer()
     if not player or not IsDefined(player) or player:IsDead() then return end
@@ -1335,7 +1362,7 @@ end
 -- Запуск по реальному попаданию (проверенному после списания HP)
 local function tryStartConfirmedKillCam(target, hitPos, knownLethal)
     if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
-    if isOverlayOpen then return end
+    if isGamePausedOrMenu(Game.GetTimeSystem()) then return end
 
     local player = Game.GetPlayer()
     if not player or not IsDefined(player) or player:IsDead() then return end
@@ -1386,7 +1413,7 @@ end
 -- поэтому для TARGET_LETHAL мы планируем точную проверку смерти через 0.06 сек!
 local function tryStartOnHitKillCam(target, evt)
     if not settings.enabled or (state ~= STATE_IDLE and state ~= STATE_RETURN) then return end
-    if isOverlayOpen then return end
+    if isGamePausedOrMenu(Game.GetTimeSystem()) then return end
 
     local player = Game.GetPlayer()
     if not player or not IsDefined(player) or player:IsDead() then return end
@@ -1877,6 +1904,13 @@ registerForEvent("onInit", function()
         aimHeldByAction.MeleeBlock = false
         aimFallbackActive = false
         pcall(function()
+            local tsInit = Game.GetTimeSystem()
+            if tsInit and REASON then
+                if tsInit:IsTimeDilationActive(REASON) then
+                    tsInit:UnsetTimeDilation(REASON)
+                end
+                tsInit:UnsetTimeDilationOnLocalPlayerZero(REASON)
+            end
             if player and IsDefined(player) and NO_CAMERA_CONTROL_ID then
                 Game.GetStatusEffectSystem():RemoveStatusEffect(player:GetEntityID(), NO_CAMERA_CONTROL_ID)
             end
@@ -1886,8 +1920,15 @@ registerForEvent("onInit", function()
     -- Для Reload All Mods внутри уже загруженной игры
     local pInit = Game.GetPlayer()
     registerPlayerInputListeners(pInit)
-    -- Если от предыдущего теста остался завышенный FOV или NoCameraControl, сразу очищаем
+    -- Если от предыдущего теста остался завышенный FOV, slow-mo или NoCameraControl, сразу очищаем
     pcall(function()
+        local tsInit = Game.GetTimeSystem()
+        if tsInit and REASON then
+            if tsInit:IsTimeDilationActive(REASON) then
+                tsInit:UnsetTimeDilation(REASON)
+            end
+            tsInit:UnsetTimeDilationOnLocalPlayerZero(REASON)
+        end
         if pInit and IsDefined(pInit) then
             if NO_CAMERA_CONTROL_ID then
                 Game.GetStatusEffectSystem():RemoveStatusEffect(pInit:GetEntityID(), NO_CAMERA_CONTROL_ID)
@@ -2144,17 +2185,20 @@ registerForEvent("onUpdate", function(delta)
         forcedProjAttack = nil
     end
 
-    if state == STATE_IDLE then return end
-
     local ts = Game.GetTimeSystem()
-    if isOverlayOpen or (ts and ts:IsPausedState()) then return end
-
-    if uiDefs then
-        local bbUI = Game.GetBlackboardSystem():Get(uiDefs)
-        if bbUI and bbUI:GetBool(uiDefs.IsInMenu) then
-            return
+    if state == STATE_IDLE then
+        -- Страховка: если по какой-то причине в STATE_IDLE осталось активное замедление KnifeKillCam — немедленно снимаем!
+        if ts and REASON and ts:IsTimeDilationActive(REASON) then
+            ts:UnsetTimeDilation(REASON)
+            ts:UnsetTimeDilationOnLocalPlayerZero(REASON)
+            isDilationApplied = false
+            isPlayerFrozen = false
+            lastDilation = 1.0
         end
+        return
     end
+
+    if isGamePausedOrMenu(ts) then return end
 
     local player = Game.GetPlayer()
     if not player or not IsDefined(player) or player:IsDead() then
